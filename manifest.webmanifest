@@ -1,0 +1,19 @@
+{
+  "name": "NEXUS HUD // Central de Hábitos",
+  "short_name": "NEXUS HUD",
+  "description": "Central de hábitos diários com funcionamento 100% offline e sincronização com Google Drive.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#E6ECEF",
+  "theme_color": "#003049",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23003049'/%3E%3Crect x='48' y='416' width='416' height='40' rx='20' fill='%2392140C'/%3E%3Cpolygon points='256,88 392,224 256,360 120,224' fill='none' stroke='%23FFFFFF' stroke-width='32' stroke-linejoin='round'/%3E%3Ccircle cx='256' cy='224' r='40' fill='%2392140C' stroke='%23FFFFFF' stroke-width='16'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
