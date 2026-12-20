@@ -10,7 +10,7 @@
   "theme_color": "#003049",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23003049'/%3E%3Crect x='48' y='416' width='416' height='40' rx='20' fill='%2392140C'/%3E%3Cpolygon points='256,88 392,224 256,360 120,224' fill='none' stroke='%23FFFFFF' stroke-width='32' stroke-linejoin='round'/%3E%3Ccircle cx='256' cy='224' r='40' fill='%2392140C' stroke='%23FFFFFF' stroke-width='16'/%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%23003049'/%3E%3Ccircle cx='256' cy='256' r='176' fill='none' stroke='%23C3CED5' stroke-opacity='0.35' stroke-width='10'/%3E%3Cpath d='M256 80 A176 176 0 0 1 432 256' fill='none' stroke='%2338BDF8' stroke-width='18' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='256' r='132' fill='none' stroke='%2392140C' stroke-width='16' stroke-linecap='round' stroke-dasharray='640 190'/%3E%3Ccircle cx='256' cy='256' r='88' fill='none' stroke='%23FFFFFF' stroke-width='14' stroke-linecap='round' stroke-dasharray='430 125'/%3E%3Ccircle cx='256' cy='256' r='16' fill='%2392140C' stroke='%23FFFFFF' stroke-width='6'/%3E%3C/svg%3E",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
