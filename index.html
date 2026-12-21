@@ -306,17 +306,6 @@
     .signed-toggle-btn.is-negative { background: var(--rgb-crimson); border-color: var(--rgb-crimson); }
     .signed-toggle-btn:active { transform: scale(0.96); }
 
-    .weekly-rest-row { display: flex; flex-direction: column; gap: 5px; }
-    .weekly-rest-lbl { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: rgba(0, 48, 73, 0.75); text-transform: uppercase; }
-    .weekly-rest-pills { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-    .weekly-rest-btn {
-      padding: 6px 2px; border-radius: 8px; font-family: var(--font-mono); font-size: 10px; font-weight: 700;
-      background: #FFFFFF; border: 1px solid rgba(0, 48, 73, 0.18); color: rgba(0, 48, 73, 0.7);
-      text-align: center; transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
-    }
-    .weekly-rest-btn:hover { border-color: var(--rgb-navy); color: var(--rgb-navy); }
-    .weekly-rest-btn.is-active { background: var(--rgb-navy); border-color: var(--rgb-navy); color: #FFFFFF; }
-
     .cat-durations-wrap { background: var(--bg-card-soft); border: 1px solid rgba(195, 206, 213, 0.85); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
     .cat-durations-wrap.is-hidden { display: none; }
     .cat-durations-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
@@ -558,7 +547,7 @@
                 <button type="button" onclick="changeHomeDate(1)" class="home-date-step" title="Próximo dia" aria-label="Próximo dia">&rsaquo;</button>
                 <button type="button" id="home-today-btn" onclick="setHomeDateToday()" class="home-today-btn">Hoje</button>
               </div>
-              <button type="button" id="home-goal-btn" onclick="openGoalsDrawer()" class="home-quick-btn" style="height:40px; display:inline-flex; align-items:center; justify-content:center; padding:0 14px; border-radius:14px; background:rgba(255,255,255,0.14); color:#FFFFFF; border-color:rgba(195,206,213,0.35);">Meta &amp; Backup</button>
+              <button type="button" id="home-goal-btn" onclick="openGoalsDrawer()" class="home-quick-btn" style="height:40px; display:inline-flex; align-items:center; justify-content:center; padding:0 14px; border-radius:14px; background:rgba(255,255,255,0.14); color:#FFFFFF; border-color:rgba(195,206,213,0.35);">Opções</button>
               <button type="button" onclick="openActiveTabModal()" class="btn-primary-desktop"><span>+ Registrar</span></button>
             </div>
           </div>
@@ -904,13 +893,13 @@
     <button type="button" id="mobile-fab-btn" onclick="openActiveTabModal()" class="mobile-fab-btn">+ Registrar</button>
   </div>
 
-  <!-- MODAL: METAS DIÁRIAS, DESCANSO SEMANAL & BACKUP JSON -->
+  <!-- MODAL: OPÇÕES (METAS DIÁRIAS & BACKUP JSON) -->
   <div id="modal-goals-drawer" class="modal-overlay is-nested" onclick="onModalBackdropClick(event, 'modal-goals-drawer')">
     <div class="modal-dialog">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title">Metas Diárias &amp; Backup</h3>
-          <p id="goals-drawer-subtitle" class="modal-subtitle">Alterações valem da data escolhida em diante. Configure também seus descansos fixos.</p>
+          <h3 class="modal-title">Opções</h3>
+          <p id="goals-drawer-subtitle" class="modal-subtitle">Alterações nas metas diárias valem da data escolhida em diante.</p>
         </div>
         <button type="button" onclick="closeGoalsDrawer()" class="modal-close-btn" aria-label="Fechar">
           <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -969,12 +958,6 @@
               <input id="input-goal-leisure" type="text" maxlength="5" inputmode="numeric" placeholder="01:30" oninput="formatDurationInput(this, event)" onblur="normalizeTimeInputOnBlur(this, false)" class="form-input is-mono">
             </div>
           </div>
-        </div>
-
-        <div class="kcal-section-card">
-          <label class="form-label" style="margin-bottom:0;">Dias de Descanso Fixos na Semana (Anual)</label>
-          <span class="form-hint">Dias marcados abaixo contam automaticamente como descanso planejado durante o ano inteiro.</span>
-          <div id="weekly-rest-days-editor" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
 
         <div class="modal-actions" style="padding-top: 0;">
@@ -1456,7 +1439,6 @@
     };
 
     const MONTH_LABELS = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
-    const WEEKDAY_LABELS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
     const MAX_DAY_MINUTES = 1440;
     const TOMBSTONE_TTL_MS = 120 * 24 * 60 * 60 * 1000;
     const WARN_PAYLOAD_BYTES = 3800000;
@@ -1691,10 +1673,6 @@
       return obj;
     }
 
-    function buildDefaultWeeklyRestDays() {
-      return { workouts: [], intel: [], leisure: [], updatedAt: 0 };
-    }
-
     const state = {
       activeTab: 'home',
       selectedYear: new Date().getFullYear(),
@@ -1749,8 +1727,6 @@
       leisureStats: buildEmptyStats(LEISURE_CATEGORIES),
       leisureHistory: [],
       dailyGoalsByDate: {},
-      weeklyRestDays: buildDefaultWeeklyRestDays(),
-      weeklyRestDraft: buildDefaultWeeklyRestDays(),
       deletedTombstones: {},
       lastResetAt: 0,
       cachedSortedGoalDates: null,
@@ -1910,13 +1886,6 @@
       if (!iso) return String(dateStr || '');
       const p = iso.split('-');
       return p[2] + '/' + p[1] + '/' + p[0];
-    }
-
-    function getWeekdayFromISO(dateStr) {
-      const iso = parseStrictDateISO(dateStr);
-      if (!iso) return -1;
-      const p = iso.split('-');
-      return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)).getDay();
     }
 
     function getAdjacentDateISO(dateStr, deltaDays) {
@@ -2178,22 +2147,6 @@
       return clean;
     }
 
-    function sanitizeWeeklyRestDays(rawRest) {
-      const clean = buildDefaultWeeklyRestDays();
-      if (!rawRest || typeof rawRest !== 'object') return clean;
-      ['workouts', 'intel', 'leisure'].forEach(function (pillar) {
-        if (!Array.isArray(rawRest[pillar])) return;
-        const days = [];
-        rawRest[pillar].forEach(function (d) {
-          const n = Number(d);
-          if (Number.isInteger(n) && n >= 0 && n <= 6 && days.indexOf(n) === -1) days.push(n);
-        });
-        days.sort();
-        clean[pillar] = days;
-      });
-      clean.updatedAt = Number(rawRest.updatedAt) > 0 ? Number(rawRest.updatedAt) : 0;
-      return clean;
-    }
     function pruneOldTombstones(rawTombs, customTtlMs) {
       const clean = {};
       if (!rawTombs || typeof rawTombs !== 'object') return clean;
@@ -2276,7 +2229,6 @@
       state.intelHistory = sanitizeActivityArray(state.intelHistory, INTEL_CATEGORY_MAP, 4);
       state.leisureHistory = sanitizeActivityArray(state.leisureHistory, LEISURE_CATEGORY_MAP, 6);
       state.dailyGoalsByDate = sanitizeGoalsMap(state.dailyGoalsByDate);
-      state.weeklyRestDays = sanitizeWeeklyRestDays(state.weeklyRestDays);
       state.deletedTombstones = pruneOldTombstones(state.deletedTombstones);
 
       ensureUniqueIdsForArray(state.workoutHistory, 'lastEntryId');
@@ -2328,8 +2280,7 @@
         lastLeisureEntryId: Number(state.lastLeisureEntryId) || 0,
         leisureHistory: Array.isArray(state.leisureHistory) ? state.leisureHistory : [],
         dailyGoalsByDate: (state.dailyGoalsByDate && typeof state.dailyGoalsByDate === 'object') ? state.dailyGoalsByDate : {},
-        weeklyRestDays: sanitizeWeeklyRestDays(state.weeklyRestDays),
-        deletedTombstones: (state.deletedTombstones && typeof state.deletedTombstones === 'object') ? state.deletedTombstones : {}
+        deletedTombstones: (state.deletedTombstones && typeof state.deletedTombstones !== 'undefined' && typeof state.deletedTombstones === 'object') ? state.deletedTombstones : {}
       };
     }
 
@@ -2377,11 +2328,11 @@
               retryJson = buildValidatedPayloadJson();
             }
             localStorage.setItem(STORAGE_KEY, retryJson);
-            showToast('Espaço local otimizado automaticamente. Exporte um Backup JSON em "Meta & Backup" por segurança.', 'amber');
+            showToast('Espaço local otimizado automaticamente. Exporte um Backup JSON em "Opções" por segurança.', 'amber');
             return { ok: true, recovered: true, bytes: retryJson.length };
           } catch (retryErr) {
             console.error('Armazenamento local cheio após tentativa de limpeza:', retryErr);
-            return { ok: false, error: 'Armazenamento do navegador cheio! Exporte seu Backup JSON imediatamente em "Meta & Backup".' };
+            return { ok: false, error: 'Armazenamento do navegador cheio! Exporte seu Backup JSON imediatamente em "Opções".' };
           }
         }
         console.error('Erro ao salvar no localStorage:', err);
@@ -2459,15 +2410,6 @@
       return merged;
     }
 
-    function mergeWeeklyRestDays(localRest, remoteRest, preferRemoteOnTie) {
-      const lClean = sanitizeWeeklyRestDays(localRest);
-      const rClean = sanitizeWeeklyRestDays(remoteRest);
-      if (rClean.updatedAt > lClean.updatedAt || (rClean.updatedAt === lClean.updatedAt && preferRemoteOnTie && rClean.updatedAt > 0)) {
-        return rClean;
-      }
-      return lClean;
-    }
-
     function applyRemoteDrivePayload(data, flushAfterMerge) {
       const remoteResetAt = Number(data.resetAt) || 0;
       const localResetAt = Number(state.lastResetAt) || 0;
@@ -2479,7 +2421,6 @@
         state.intelHistory = [];
         state.leisureHistory = [];
         state.dailyGoalsByDate = {};
-        state.weeklyRestDays = buildDefaultWeeklyRestDays();
         state.deletedTombstones = {};
         state.lastEntryId = 0;
         state.lastBioEntryId = 0;
@@ -2499,7 +2440,6 @@
       state.intelHistory = mergeHistoryArraysByDate(state.intelHistory, data.intelHistory, 'intel', mergedTombs, preferRemoteOnTie);
       state.leisureHistory = mergeHistoryArraysByDate(state.leisureHistory, data.leisureHistory, 'leisure', mergedTombs, preferRemoteOnTie);
       state.dailyGoalsByDate = mergeGoalsByDateMap(state.dailyGoalsByDate, data.dailyGoalsByDate, mergedTombs, preferRemoteOnTie);
-      state.weeklyRestDays = mergeWeeklyRestDays(state.weeklyRestDays, data.weeklyRestDays, preferRemoteOnTie);
 
       state.lastEntryId = Math.max(state.lastEntryId, Number(data.lastEntryId) || 0);
       state.lastBioEntryId = Math.max(state.lastBioEntryId, Number(data.lastBioEntryId) || 0);
@@ -2754,7 +2694,6 @@
         if (Array.isArray(parsed.leisureHistory)) state.leisureHistory = parsed.leisureHistory;
         if (typeof parsed.lastLeisureEntryId === 'number') state.lastLeisureEntryId = parsed.lastLeisureEntryId;
         if (parsed.dailyGoalsByDate && typeof parsed.dailyGoalsByDate === 'object') state.dailyGoalsByDate = parsed.dailyGoalsByDate;
-        if (parsed.weeklyRestDays && typeof parsed.weeklyRestDays === 'object') state.weeklyRestDays = parsed.weeklyRestDays;
         if (parsed.deletedTombstones && typeof parsed.deletedTombstones === 'object') state.deletedTombstones = parsed.deletedTombstones;
         if (typeof parsed.resetAt === 'number' && parsed.resetAt > 0) state.lastResetAt = parsed.resetAt;
         refreshAllDataAndStats();
@@ -2802,8 +2741,7 @@
             Array.isArray(parsed.bioHistory) ||
             Array.isArray(parsed.intelHistory) ||
             Array.isArray(parsed.leisureHistory) ||
-            (parsed.dailyGoalsByDate && typeof parsed.dailyGoalsByDate === 'object') ||
-            (parsed.weeklyRestDays && typeof parsed.weeklyRestDays === 'object')
+            (parsed.dailyGoalsByDate && typeof parsed.dailyGoalsByDate === 'object')
           );
           if (!hasValidStructure) {
             showToast('Arquivo JSON inválido: estrutura do NEXUS HUD não reconhecida.', 'rose');
@@ -2816,7 +2754,6 @@
             intelHistory: sanitizeActivityArray(parsed.intelHistory, INTEL_CATEGORY_MAP, 4),
             leisureHistory: sanitizeActivityArray(parsed.leisureHistory, LEISURE_CATEGORY_MAP, 6),
             dailyGoalsByDate: sanitizeGoalsMap(parsed.dailyGoalsByDate),
-            weeklyRestDays: sanitizeWeeklyRestDays(parsed.weeklyRestDays),
             deletedTombstones: pruneOldTombstones(parsed.deletedTombstones),
             resetAt: Number(parsed.resetAt) || 0,
             lastEntryId: Number(parsed.lastEntryId) || 0,
@@ -2858,7 +2795,6 @@
         state.intelHistory = data.intelHistory;
         state.leisureHistory = data.leisureHistory;
         state.dailyGoalsByDate = data.dailyGoalsByDate;
-        state.weeklyRestDays = data.weeklyRestDays;
         state.deletedTombstones = data.deletedTombstones;
         state.lastEntryId = data.lastEntryId;
         state.lastBioEntryId = data.lastBioEntryId;
@@ -2872,7 +2808,6 @@
         state.intelHistory = mergeHistoryArraysByDate(state.intelHistory, data.intelHistory, 'intel', tombs, true);
         state.leisureHistory = mergeHistoryArraysByDate(state.leisureHistory, data.leisureHistory, 'leisure', tombs, true);
         state.dailyGoalsByDate = mergeGoalsByDateMap(state.dailyGoalsByDate, data.dailyGoalsByDate, tombs, true);
-        state.weeklyRestDays = mergeWeeklyRestDays(state.weeklyRestDays, data.weeklyRestDays, true);
         state.lastEntryId = Math.max(state.lastEntryId, data.lastEntryId);
         state.lastBioEntryId = Math.max(state.lastBioEntryId, data.lastBioEntryId);
         state.lastIntelEntryId = Math.max(state.lastIntelEntryId, data.lastIntelEntryId);
@@ -2882,8 +2817,6 @@
       state.lastResetAt = Math.max(Number(state.lastResetAt) || 0, Number(data.resetAt) || 0);
       refreshAllDataAndStats();
       saveState();
-      state.weeklyRestDraft = JSON.parse(JSON.stringify(state.weeklyRestDays));
-      renderWeeklyRestDaysEditor();
       onGoalsDrawerDateChange();
       invalidateAndRenderActiveView();
       showToast(mode === 'replace' ? 'Backup restaurado (substituição completa)!' : 'Backup mesclado com sucesso!', 'emerald');
@@ -3065,13 +2998,12 @@
     function updateSelectedYearLabel() {
       const lbl = document.getElementById('hud-selected-year-label');
       if (lbl) lbl.textContent = String(state.selectedYear);
-      const y = state.selectedYear;
       const titles = {
-        'home-synthesis-panel-title': 'SÍNTESE DIÁRIA • ' + y,
-        'wt-panorama-title': 'PANORAMA GERAL • ' + y,
-        'bio-panorama-title': 'PANORAMA GERAL • ' + y,
-        'intel-panorama-title': 'PANORAMA GERAL • ' + y,
-        'leisure-panorama-title': 'PANORAMA GERAL • ' + y
+        'home-synthesis-panel-title': 'SÍNTESE DIÁRIA',
+        'wt-panorama-title': 'PANORAMA GERAL',
+        'bio-panorama-title': 'PANORAMA GERAL',
+        'intel-panorama-title': 'PANORAMA GERAL',
+        'leisure-panorama-title': 'PANORAMA GERAL'
       };
       Object.keys(titles).forEach(function (id) {
         const el = document.getElementById(id);
@@ -5309,7 +5241,7 @@
       };
     }
 
-    /* 8.1 METAS DIÁRIAS, DESCANSO SEMANAL E SÍNTESE DIÁRIA */
+    /* 8.1 METAS DIÁRIAS E SÍNTESE DIÁRIA */
     function buildHomeDayContext(dateISO, maps) {
       const iso = formatDateISO(dateISO);
       const rawBio = maps ? (maps.bio[iso] || null) : ((state.bioHistory || []).find(function (h) { return parseStrictDateISO(h.date) === iso; }) || null);
@@ -5513,41 +5445,6 @@
       };
     }
 
-    function isWeeklyRestForPillar(dateISO, pillarKey) {
-      const wd = getWeekdayFromISO(dateISO);
-      if (wd < 0) return false;
-      const arr = state.weeklyRestDays && Array.isArray(state.weeklyRestDays[pillarKey]) ? state.weeklyRestDays[pillarKey] : [];
-      return arr.indexOf(wd) >= 0;
-    }
-
-    function renderWeeklyRestDaysEditor() {
-      const container = document.getElementById('weekly-rest-days-editor');
-      if (!container) return;
-      const rows = [
-        { key: 'workouts', label: 'Físico' },
-        { key: 'intel', label: 'Intelecto' },
-        { key: 'leisure', label: 'Social' }
-      ];
-      container.innerHTML = rows.map(function (r) {
-        const selectedDays = Array.isArray(state.weeklyRestDraft[r.key]) ? state.weeklyRestDraft[r.key] : [];
-        const btns = WEEKDAY_LABELS.map(function (dLbl, dIdx) {
-          const active = selectedDays.indexOf(dIdx) >= 0;
-          return '<button type="button" onclick="toggleWeeklyRestDay(\'' + r.key + '\', ' + dIdx + ')" class="weekly-rest-btn' + (active ? ' is-active' : '') + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + dLbl + '</button>';
-        }).join('');
-        return '<div class="weekly-rest-row"><span class="weekly-rest-lbl">' + r.label + '</span><div class="weekly-rest-pills">' + btns + '</div></div>';
-      }).join('');
-    }
-
-    function toggleWeeklyRestDay(pillarKey, dayIdx) {
-      if (!state.weeklyRestDraft || !Array.isArray(state.weeklyRestDraft[pillarKey])) return;
-      const arr = state.weeklyRestDraft[pillarKey];
-      const pos = arr.indexOf(dayIdx);
-      if (pos >= 0) arr.splice(pos, 1);
-      else arr.push(dayIdx);
-      arr.sort();
-      renderWeeklyRestDaysEditor();
-    }
-
     function updateGoalKcalSignBtn(rawVal) {
       const btn = document.getElementById('btn-goal-kcal-sign');
       if (!btn) return;
@@ -5597,8 +5494,6 @@
       const targetISO = formatDateISO(dateISO || state.homeDateISO || getTodayISO());
       const dateEl = document.getElementById('input-goals-date');
       if (dateEl) dateEl.value = targetISO;
-      state.weeklyRestDraft = JSON.parse(JSON.stringify(sanitizeWeeklyRestDays(state.weeklyRestDays)));
-      renderWeeklyRestDaysEditor();
       onGoalsDrawerDateChange();
       loadCloudConfigIntoDrawer();
       openModalOverlay('modal-goals-drawer');
@@ -5648,8 +5543,6 @@
 
     function resetGoalsDrawerToDefaults() {
       fillGoalsDrawerInputs(DEFAULT_DAILY_GOALS);
-      state.weeklyRestDraft = buildDefaultWeeklyRestDays();
-      renderWeeklyRestDaysEditor();
       const badge = document.getElementById('goals-origin-badge');
       if (badge) {
         badge.textContent = 'Padrão (não salvo)';
@@ -5702,13 +5595,12 @@
         updatedAt: nowTs
       };
 
-      state.weeklyRestDays = sanitizeWeeklyRestDays(Object.assign({}, state.weeklyRestDraft, { updatedAt: nowTs }));
       invalidateGoalDatesCache();
 
       const savedOk = saveState();
       closeGoalsDrawer();
       invalidateAndRenderActiveView();
-      if (savedOk === true) showToast('Metas e descansos semanais salvos com sucesso!', 'emerald');
+      if (savedOk === true) showToast('Metas salvas com sucesso!', 'emerald');
     }
 
     function calcKcalBalanceRatio(ctx, kcalBalanceGoal) {
@@ -5716,9 +5608,9 @@
       return evaluateKcalBalanceRatioValue(ctx.kcalBal, kcalBalanceGoal);
     }
 
-    /* Reconhece descanso fixo semanal/meta 00:00 sem inflar dias totalmente vazios e pontua registros sem duração opcional */
-    function calcPillarRatioWithQuality(entry, actualMin, goalMin, isWeeklyRest, hasAnyDayActivity) {
-      const isPlannedRest = goalMin <= 0 || Boolean(isWeeklyRest);
+    /* Reconhece meta 00:00 na data sem inflar dias totalmente vazios e pontua registros sem duração opcional */
+    function calcPillarRatioWithQuality(entry, actualMin, goalMin, hasAnyDayActivity) {
+      const isPlannedRest = goalMin <= 0;
       if (isPlannedRest) {
         return { points: (entry || hasAnyDayActivity) ? 1 : 0, isRestDay: true };
       }
@@ -5767,9 +5659,9 @@
       const rawBioPoints = (waterRatio * 0.25) + (gptRatio * 0.25) + (sleepRatio * 0.25) + (kcalBalRatio * 0.25);
       const bioPoints = Math.max(0, rawBioPoints - excessPenalty);
 
-      const wkRes = calcPillarRatioWithQuality(wk, wkMin, wkGoalMin, isWeeklyRestForPillar(ctx.iso, 'workouts'), hasAnyDayActivity);
-      const itRes = calcPillarRatioWithQuality(it, itMin, itGoalMin, isWeeklyRestForPillar(ctx.iso, 'intel'), hasAnyDayActivity);
-      const lsRes = calcPillarRatioWithQuality(ls, lsMin, lsGoalMin, isWeeklyRestForPillar(ctx.iso, 'leisure'), hasAnyDayActivity);
+      const wkRes = calcPillarRatioWithQuality(wk, wkMin, wkGoalMin, hasAnyDayActivity);
+      const itRes = calcPillarRatioWithQuality(it, itMin, itGoalMin, hasAnyDayActivity);
+      const lsRes = calcPillarRatioWithQuality(ls, lsMin, lsGoalMin, hasAnyDayActivity);
 
       const totalPoints = bioPoints + wkRes.points + itRes.points + lsRes.points;
       const indexPct = clampPct((totalPoints / 4) * 100);
@@ -5976,7 +5868,6 @@
       openGoalsDrawer: openGoalsDrawer,
       closeGoalsDrawer: closeGoalsDrawer,
       onGoalsDrawerDateChange: onGoalsDrawerDateChange,
-      toggleWeeklyRestDay: toggleWeeklyRestDay,
       removeExplicitGoalForDate: removeExplicitGoalForDate,
       resetGoalsDrawerToDefaults: resetGoalsDrawerToDefaults,
       saveGoalsDrawer: saveGoalsDrawer,
