@@ -102,14 +102,16 @@
     .hero-info-block { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
     .hero-eyebrow-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
     .hero-eyebrow { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--rgb-silver); }
+    .hero-status-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; }
     .sync-badge {
-      display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px;
       font-family: var(--font-mono); font-size: 10px; text-transform: uppercase;
       letter-spacing: 0.05em; background: rgba(255, 255, 255, 0.1); color: var(--rgb-silver);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
     .save-badge {
       display: none; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px;
-      font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 6px;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
     }
     .save-badge.is-visible { display: inline-flex; }
     .save-badge.is-saving { background: rgba(251, 191, 36, 0.2); color: #FDE68A; border: 1px solid rgba(251, 191, 36, 0.45); }
@@ -141,7 +143,18 @@
       padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center;
       justify-content: space-between; gap: 12px; color: #FFFFFF;
     }
-    .panel-header.is-left-grouped { justify-content: flex-start; gap: 14px; }
+    .panel-header.is-nowrap-between {
+      justify-content: space-between; flex-wrap: nowrap; gap: 8px; padding: 14px 12px;
+    }
+    .panel-header.is-nowrap-between .panel-title {
+      font-size: clamp(13px, 3.8vw, 18px); white-space: nowrap; min-width: 0;
+    }
+    .panel-header.is-nowrap-between .metric-toggle {
+      padding: 3px; gap: 2px; font-size: 10px; flex-shrink: 0;
+    }
+    .panel-header.is-nowrap-between .metric-btn {
+      padding: 5px 8px;
+    }
     .panel-title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: #FFFFFF; }
     .metric-toggle { display: inline-flex; align-items: center; gap: 4px; background: var(--bg-page); padding: 4px; border-radius: 12px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
     .metric-btn { padding: 6px 12px; border-radius: 8px; color: rgba(0, 48, 73, 0.7); transition: background 0.15s ease, color 0.15s ease; }
@@ -476,7 +489,10 @@
       .kpi-label { font-size: 11px; }
       .kpi-value { font-size: 24px; }
       .panel-header { padding: 16px 24px; }
-      .panel-title { font-size: 20px; }
+      .panel-header.is-nowrap-between { padding: 16px 24px; gap: 12px; }
+      .panel-title, .panel-header.is-nowrap-between .panel-title { font-size: 20px; }
+      .panel-header.is-nowrap-between .metric-toggle { padding: 4px; gap: 4px; font-size: 11px; }
+      .panel-header.is-nowrap-between .metric-btn { padding: 6px 12px; }
       .matrix-body { padding: 24px; }
       #view-home .matrix-body { padding: 24px; }
       #home-proposal-stage .sober-surface { padding: 20px; gap: 16px; }
@@ -540,11 +556,13 @@
           <div class="hero-row">
             <div class="hero-info-block">
               <div class="hero-eyebrow-row">
-                <span class="hero-eyebrow">NEXUS HUD // CENTRAL DE HÁBITOS • v4.2</span>
-                <span class="sync-badge"><span id="home-sync-status-dot" class="sync-dot status-dot"></span><span id="home-sync-status-text">ONLINE</span></span>
+                <span class="hero-eyebrow">NEXUS HUD // CENTRAL DE HÁBITOS • v5.0</span>
               </div>
               <h1 class="hero-title">Resumo Diário</h1>
-              <span id="home-save-status-badge" class="save-badge"><span id="home-save-status-text"></span></span>
+              <div class="hero-status-row">
+                <span id="home-save-status-badge" class="save-badge"><span id="home-save-status-text"></span></span>
+                <span class="sync-badge"><span id="home-sync-status-dot" class="sync-dot status-dot"></span><span id="home-sync-status-text">ONLINE</span></span>
+              </div>
             </div>
             <div class="home-hero-controls">
               <div class="home-hero-pair">
@@ -580,11 +598,13 @@
           <div class="hero-row">
             <div class="hero-info-block">
               <div class="hero-eyebrow-row">
-                <span class="hero-eyebrow">NEXUS HUD // FÍSICO • v4.2</span>
-                <span id="sync-status-badge" class="sync-badge"><span id="sync-status-dot" class="sync-dot status-dot"></span><span id="sync-status-text">ONLINE</span></span>
+                <span class="hero-eyebrow">NEXUS HUD // FÍSICO • v5.0</span>
               </div>
               <h1 class="hero-title">Físico</h1>
-              <span id="save-status-badge" class="save-badge"><span id="save-status-text"></span></span>
+              <div class="hero-status-row">
+                <span id="save-status-badge" class="save-badge"><span id="save-status-text"></span></span>
+                <span id="sync-status-badge" class="sync-badge"><span id="sync-status-dot" class="sync-dot status-dot"></span><span id="sync-status-text">ONLINE</span></span>
+              </div>
             </div>
             <button type="button" onclick="openWorkoutModal()" class="btn-primary-desktop"><span>+ Registrar</span></button>
           </div>
@@ -648,11 +668,13 @@
           <div class="hero-row">
             <div class="hero-info-block">
               <div class="hero-eyebrow-row">
-                <span class="hero-eyebrow">NEXUS HUD // FISIOLÓGICO • v4.2</span>
-                <span class="sync-badge"><span id="bio-sync-status-dot" class="sync-dot status-dot"></span><span id="bio-sync-status-text">ONLINE</span></span>
+                <span class="hero-eyebrow">NEXUS HUD // FISIOLÓGICO • v5.0</span>
               </div>
               <h1 class="hero-title">Fisiológico</h1>
-              <span id="bio-save-status-badge" class="save-badge"><span id="bio-save-status-text"></span></span>
+              <div class="hero-status-row">
+                <span id="bio-save-status-badge" class="save-badge"><span id="bio-save-status-text"></span></span>
+                <span class="sync-badge"><span id="bio-sync-status-dot" class="sync-dot status-dot"></span><span id="bio-sync-status-text">ONLINE</span></span>
+              </div>
             </div>
             <button type="button" onclick="openBioModal()" class="btn-primary-desktop"><span>+ Registrar</span></button>
           </div>
@@ -692,7 +714,7 @@
       </div>
 
       <div class="ribbon-card card-overflow">
-        <div class="panel-header is-left-grouped">
+        <div class="panel-header is-nowrap-between">
           <h2 id="bio-panorama-title" class="panel-title">PANORAMA GERAL</h2>
           <div class="metric-toggle">
             <button type="button" onclick="setBioChartMetric('water')" id="bio-metric-btn-water" class="metric-btn is-active">Água</button>
@@ -735,11 +757,13 @@
           <div class="hero-row">
             <div class="hero-info-block">
               <div class="hero-eyebrow-row">
-                <span class="hero-eyebrow">NEXUS HUD // INTELECTO • v4.2</span>
-                <span class="sync-badge"><span id="intel-sync-status-dot" class="sync-dot status-dot"></span><span id="intel-sync-status-text">ONLINE</span></span>
+                <span class="hero-eyebrow">NEXUS HUD // INTELECTO • v5.0</span>
               </div>
               <h1 class="hero-title">Intelecto</h1>
-              <span id="intel-save-status-badge" class="save-badge"><span id="intel-save-status-text"></span></span>
+              <div class="hero-status-row">
+                <span id="intel-save-status-badge" class="save-badge"><span id="intel-save-status-text"></span></span>
+                <span class="sync-badge"><span id="intel-sync-status-dot" class="sync-dot status-dot"></span><span id="intel-sync-status-text">ONLINE</span></span>
+              </div>
             </div>
             <button type="button" onclick="openIntelModal()" class="btn-primary-desktop"><span>+ Registrar</span></button>
           </div>
@@ -802,11 +826,13 @@
           <div class="hero-row">
             <div class="hero-info-block">
               <div class="hero-eyebrow-row">
-                <span class="hero-eyebrow">NEXUS HUD // SOCIAL • v4.2</span>
-                <span class="sync-badge"><span id="leisure-sync-status-dot" class="sync-dot status-dot"></span><span id="leisure-sync-status-text">ONLINE</span></span>
+                <span class="hero-eyebrow">NEXUS HUD // SOCIAL • v5.0</span>
               </div>
               <h1 class="hero-title">Social</h1>
-              <span id="leisure-save-status-badge" class="save-badge"><span id="leisure-save-status-text"></span></span>
+              <div class="hero-status-row">
+                <span id="leisure-save-status-badge" class="save-badge"><span id="leisure-save-status-text"></span></span>
+                <span class="sync-badge"><span id="leisure-sync-status-dot" class="sync-dot status-dot"></span><span id="leisure-sync-status-text">ONLINE</span></span>
+              </div>
             </div>
             <button type="button" onclick="openLeisureModal()" class="btn-primary-desktop"><span>+ Registrar</span></button>
           </div>
@@ -2241,7 +2267,7 @@
 
     function buildStoragePayload() {
       return {
-        version: '4.2',
+        version: '5.0',
         lastModifiedAt: Date.now(),
         resetAt: Number(state.lastResetAt) || 0,
         lastEntryId: Number(state.lastEntryId) || 0,
@@ -2877,7 +2903,6 @@
         .replace(/'/g, '&#39;');
     }
 
-    /* Máscara automática HH:MM */
     function formatDurationInput(input, event) {
       if (!input) return;
       input.classList.remove('is-invalid');
@@ -4485,7 +4510,7 @@
       }
     }
 
-    /* 8. FISIOLÓGICO */
+    /* 8. FISIOLÓGICO (ÁGUA, SONO HÍBRIDO PROTEGIDO CONTRA 00:00 E KCAL SINCRONIZADO) */
     function interpolateRgbStyle(rgbStart, rgbEnd, ratio) {
       const t = Math.max(0, Math.min(1, Number(ratio) || 0));
       const r = Math.round(rgbStart[0] + (rgbEnd[0] - rgbStart[0]) * t);
@@ -4753,7 +4778,7 @@
 
     function getBioDraftGptIn() {
       if (!Array.isArray(state.bioMealsDraft) || state.bioMealsDraft.length === 0) return null;
-      return Math.round(state.bioMealsDraft.reduce(function (acc, m) { return acc + (Number(m.gpt) || 0) * 10; }, 0)) / 10;
+      return Math.round(state.bioMealsDraft.reduce(function (acc, m) { return acc + (Number(m.gpt) || 0); }, 0) * 10) / 10;
     }
 
     function getBioDraftKcalOut() {
@@ -5350,7 +5375,7 @@
     function describeSvgArc(cx, cy, r, startAngle, endAngle) {
       const safeEnd = Math.min(endAngle, startAngle + 359.5);
       if (safeEnd <= startAngle + 0.3) return '';
-      const start = polarToCartesian(cx, cy, safeEnd === endAngle ? r : r, safeEnd);
+      const start = polarToCartesian(cx, cy, r, safeEnd);
       const end = polarToCartesian(cx, cy, r, startAngle);
       const largeArcFlag = (safeEnd - startAngle) <= 180 ? '0' : '1';
       return 'M ' + start.x.toFixed(2) + ' ' + start.y.toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + largeArcFlag + ' 0 ' + end.x.toFixed(2) + ' ' + end.y.toFixed(2);
@@ -5651,7 +5676,6 @@
       };
     }
 
-    /* Gráfico de esferas primeiro, seguido pelo gráfico quaternário */
     function renderHomeQuaternary(ctx) {
       const d = buildSoberProfile(ctx);
       const iso = ctx.iso;
