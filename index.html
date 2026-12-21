@@ -95,10 +95,12 @@
     .hero-banner {
       background: var(--rgb-navy); border-bottom: 4px solid var(--rgb-crimson);
       border-radius: 16px; padding: 20px 20px 56px; color: #FFFFFF;
-      box-shadow: 0 10px 25px rgba(0, 48, 73, 0.18);
+      box-shadow: 0 10px 25px rgba(0, 48, 73, 0.18); text-align: center;
     }
-    .hero-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .hero-eyebrow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    #view-home .hero-banner { padding-bottom: 20px; }
+    .hero-row { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+    .hero-info-block { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .hero-eyebrow-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
     .hero-eyebrow { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--rgb-silver); }
     .sync-badge {
       display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px;
@@ -116,7 +118,7 @@
     .sync-dot { width: 6px; height: 6px; border-radius: 999px; background: #34D399; }
     .sync-dot.is-syncing { background: #FBBF24; }
     .sync-dot.is-error { background: #FB7185; }
-    .hero-title { margin: 4px 0 0; font-size: 24px; font-weight: 800; letter-spacing: -0.025em; color: #FFFFFF; line-height: 1.2; }
+    .hero-title { margin: 4px 0 0; font-size: 24px; font-weight: 800; letter-spacing: -0.025em; color: #FFFFFF; line-height: 1.2; text-align: center; }
 
     .btn-primary-desktop {
       display: none; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 16px;
@@ -139,6 +141,7 @@
       padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center;
       justify-content: space-between; gap: 12px; color: #FFFFFF;
     }
+    .panel-header.is-left-grouped { justify-content: flex-start; gap: 14px; }
     .panel-title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: #FFFFFF; }
     .metric-toggle { display: inline-flex; align-items: center; gap: 4px; background: var(--bg-page); padding: 4px; border-radius: 12px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
     .metric-btn { padding: 6px 12px; border-radius: 8px; color: rgba(0, 48, 73, 0.7); transition: background 0.15s ease, color 0.15s ease; }
@@ -391,8 +394,9 @@
     .confirm-text { margin: 0; font-size: 14px; font-weight: 600; color: var(--rgb-navy); line-height: 1.45; }
 
     .backup-actions-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .backup-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border-radius: 12px; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; background: #FFFFFF; border: 1px solid rgba(0, 48, 73, 0.22); color: var(--rgb-navy); transition: background 0.15s ease, border-color 0.15s ease; }
-    .backup-btn:hover { background: var(--bg-soft); border-color: var(--rgb-navy); }
+    .backup-actions-row .btn-submit { display: inline-flex; align-items: center; justify-content: center; width: 100%; text-align: center; }
+    .backup-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 20px; border-radius: 12px; background: var(--rgb-crimson); color: #FFFFFF; font-weight: 700; font-size: 14px; box-shadow: 0 4px 12px rgba(146, 20, 12, 0.25); transition: filter 0.15s ease; }
+    .backup-btn:hover { filter: brightness(1.1); }
     .backup-confirm-box { display: none; flex-direction: column; gap: 10px; padding: 12px; border-radius: 12px; background: rgba(146, 20, 12, 0.06); border: 1px solid rgba(146, 20, 12, 0.28); }
     .backup-confirm-box.is-visible { display: flex; }
 
@@ -405,7 +409,8 @@
     .hud-tab-btn.is-home .hud-tab-dot { width: 10px; height: 10px; border: 2px solid var(--rgb-navy); background: var(--rgb-crimson); }
     .hud-tab-btn.is-home.is-active .hud-tab-dot { border-color: rgba(255, 255, 255, 0.55); background: #FFFFFF; }
 
-    .home-hero-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .home-hero-controls { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+    .home-hero-pair { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 8px; max-width: 100%; }
     .home-date-nav { display: inline-flex; align-items: center; gap: 4px; height: 40px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(195, 206, 213, 0.28); border-radius: 14px; padding: 4px; }
     .home-date-step { width: 30px; height: 30px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF; font-family: var(--font-mono); font-weight: 700; font-size: 13px; transition: background 0.15s ease; }
     .home-date-step:hover { background: rgba(255, 255, 255, 0.16); }
@@ -460,6 +465,7 @@
       .hud-tab-btn { padding: 0 12px; min-height: 34px; }
       .view-stack { gap: 24px; }
       .hero-banner { border-radius: 24px; padding: 24px 32px 64px; }
+      #view-home .hero-banner { padding-bottom: 24px; }
       .hero-eyebrow { font-size: 11px; }
       .hero-title { font-size: 30px; }
       .btn-primary-desktop { display: inline-flex; }
@@ -532,7 +538,7 @@
       <div>
         <div class="hero-banner">
           <div class="hero-row">
-            <div>
+            <div class="hero-info-block">
               <div class="hero-eyebrow-row">
                 <span class="hero-eyebrow">NEXUS HUD // CENTRAL DE HÁBITOS • v4.2</span>
                 <span class="sync-badge"><span id="home-sync-status-dot" class="sync-dot status-dot"></span><span id="home-sync-status-text">ONLINE</span></span>
@@ -541,48 +547,17 @@
               <span id="home-save-status-badge" class="save-badge"><span id="home-save-status-text"></span></span>
             </div>
             <div class="home-hero-controls">
-              <div class="home-date-nav" aria-label="Selecionar data do resumo">
-                <button type="button" onclick="changeHomeDate(-1)" class="home-date-step" title="Dia anterior" aria-label="Dia anterior">&lsaquo;</button>
-                <input type="date" id="home-date-picker" onchange="onHomeDateInput(this.value)" class="home-date-input" aria-label="Data do resumo">
-                <button type="button" onclick="changeHomeDate(1)" class="home-date-step" title="Próximo dia" aria-label="Próximo dia">&rsaquo;</button>
-                <button type="button" id="home-today-btn" onclick="setHomeDateToday()" class="home-today-btn">Hoje</button>
+              <div class="home-hero-pair">
+                <div class="home-date-nav" aria-label="Selecionar data do resumo">
+                  <button type="button" onclick="changeHomeDate(-1)" class="home-date-step" title="Dia anterior" aria-label="Dia anterior">&lsaquo;</button>
+                  <input type="date" id="home-date-picker" onchange="onHomeDateInput(this.value)" class="home-date-input" aria-label="Data do resumo">
+                  <button type="button" onclick="changeHomeDate(1)" class="home-date-step" title="Próximo dia" aria-label="Próximo dia">&rsaquo;</button>
+                  <button type="button" id="home-today-btn" onclick="setHomeDateToday()" class="home-today-btn">Hoje</button>
+                </div>
+                <button type="button" id="home-goal-btn" onclick="openGoalsDrawer()" class="home-quick-btn" style="height:40px; display:inline-flex; align-items:center; justify-content:center; padding:0 14px; border-radius:14px; background:rgba(255,255,255,0.14); color:#FFFFFF; border-color:rgba(195,206,213,0.35);">Opções</button>
               </div>
-              <button type="button" id="home-goal-btn" onclick="openGoalsDrawer()" class="home-quick-btn" style="height:40px; display:inline-flex; align-items:center; justify-content:center; padding:0 14px; border-radius:14px; background:rgba(255,255,255,0.14); color:#FFFFFF; border-color:rgba(195,206,213,0.35);">Opções</button>
               <button type="button" onclick="openActiveTabModal()" class="btn-primary-desktop"><span>+ Registrar</span></button>
             </div>
-          </div>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="ribbon-card kpi-card" style="border-left-color: #00B050;">
-            <span class="kpi-label">Pilares do Dia</span>
-            <div id="home-kpi-pillars" class="kpi-value">0/4</div>
-            <span id="home-kpi-date-sub" class="kpi-sub">hoje</span>
-          </div>
-          <div class="ribbon-card kpi-card" style="border-left-color: #0070C0;">
-            <span class="kpi-label">Água do Dia</span>
-            <div id="home-kpi-water" class="kpi-value">0,00 L</div>
-            <span id="home-kpi-water-sub" class="kpi-sub">0 registros</span>
-          </div>
-          <div class="ribbon-card kpi-card" style="border-left-color: rgb(102, 0, 102);">
-            <span class="kpi-label">Sono</span>
-            <div id="home-kpi-sleep" class="kpi-value">--:--</div>
-            <span id="home-kpi-sleep-sub" class="kpi-sub">em horas</span>
-          </div>
-          <div class="ribbon-card kpi-card is-crimson">
-            <span class="kpi-label">Saldo Kcal</span>
-            <div id="home-kpi-kcal" class="kpi-value is-crimson">--</div>
-            <span id="home-kpi-gpt-sub" class="kpi-sub">Prot.: 0 g</span>
-          </div>
-          <div class="ribbon-card kpi-card" style="border-left-color: #780606;">
-            <span class="kpi-label">Exercícios</span>
-            <div id="home-kpi-workout" class="kpi-value">00:00</div>
-            <span id="home-kpi-workout-sub" class="kpi-sub">em horas</span>
-          </div>
-          <div class="ribbon-card kpi-card" style="border-left-color: #3D405B;">
-            <span class="kpi-label">Intelecto + Social</span>
-            <div id="home-kpi-mind" class="kpi-value">00:00</div>
-            <span id="home-kpi-mind-sub" class="kpi-sub">em horas</span>
           </div>
         </div>
       </div>
@@ -603,7 +578,7 @@
       <div>
         <div class="hero-banner">
           <div class="hero-row">
-            <div>
+            <div class="hero-info-block">
               <div class="hero-eyebrow-row">
                 <span class="hero-eyebrow">NEXUS HUD // FÍSICO • v4.2</span>
                 <span id="sync-status-badge" class="sync-badge"><span id="sync-status-dot" class="sync-dot status-dot"></span><span id="sync-status-text">ONLINE</span></span>
@@ -671,7 +646,7 @@
       <div>
         <div class="hero-banner">
           <div class="hero-row">
-            <div>
+            <div class="hero-info-block">
               <div class="hero-eyebrow-row">
                 <span class="hero-eyebrow">NEXUS HUD // FISIOLÓGICO • v4.2</span>
                 <span class="sync-badge"><span id="bio-sync-status-dot" class="sync-dot status-dot"></span><span id="bio-sync-status-text">ONLINE</span></span>
@@ -717,7 +692,7 @@
       </div>
 
       <div class="ribbon-card card-overflow">
-        <div class="panel-header">
+        <div class="panel-header is-left-grouped">
           <h2 id="bio-panorama-title" class="panel-title">PANORAMA GERAL</h2>
           <div class="metric-toggle">
             <button type="button" onclick="setBioChartMetric('water')" id="bio-metric-btn-water" class="metric-btn is-active">Água</button>
@@ -758,7 +733,7 @@
       <div>
         <div class="hero-banner">
           <div class="hero-row">
-            <div>
+            <div class="hero-info-block">
               <div class="hero-eyebrow-row">
                 <span class="hero-eyebrow">NEXUS HUD // INTELECTO • v4.2</span>
                 <span class="sync-badge"><span id="intel-sync-status-dot" class="sync-dot status-dot"></span><span id="intel-sync-status-text">ONLINE</span></span>
@@ -825,7 +800,7 @@
       <div>
         <div class="hero-banner">
           <div class="hero-row">
-            <div>
+            <div class="hero-info-block">
               <div class="hero-eyebrow-row">
                 <span class="hero-eyebrow">NEXUS HUD // SOCIAL • v4.2</span>
                 <span class="sync-badge"><span id="leisure-sync-status-dot" class="sync-dot status-dot"></span><span id="leisure-sync-status-text">ONLINE</span></span>
@@ -961,23 +936,21 @@
         </div>
 
         <div class="modal-actions" style="padding-top: 0;">
-          <button type="button" id="btn-remove-date-goal" onclick="removeExplicitGoalForDate()" class="btn-danger-outline" style="display:none;">Voltar a Herdar</button>
-          <button type="button" onclick="resetGoalsDrawerToDefaults()" class="btn-secondary">Preencher Padrão</button>
           <button type="submit" class="btn-submit">Salvar Metas</button>
         </div>
 
         <div class="kcal-section-card">
           <label class="form-label" style="margin-bottom:0;">Segurança &amp; Backup Anual (.JSON)</label>
           <div class="backup-actions-row">
-            <button type="button" onclick="exportBackupJson()" class="backup-btn">Exportar Backup</button>
-            <button type="button" onclick="triggerImportBackupJson()" class="backup-btn">Importar Backup</button>
+            <button type="button" onclick="exportBackupJson()" class="btn-submit">Exportar Backup</button>
+            <button type="button" onclick="triggerImportBackupJson()" class="btn-submit">Importar Backup</button>
           </div>
           <input id="input-import-backup-file" type="file" accept=".json,application/json" onchange="handleImportBackupFile(event)" style="display:none;">
           <div id="backup-import-confirm-box" class="backup-confirm-box">
             <p id="backup-import-confirm-text" class="confirm-text" style="font-size:12px;"></p>
             <div class="modal-actions" style="padding-top:0;">
-              <button type="button" onclick="cancelPendingBackupImport()" class="btn-secondary">Cancelar</button>
-              <button type="button" onclick="applyPendingBackupImport('merge')" class="btn-secondary" style="background:#003049; color:#FFFFFF;">Mesclar Dados</button>
+              <button type="button" onclick="cancelPendingBackupImport()" class="btn-submit">Cancelar</button>
+              <button type="button" onclick="applyPendingBackupImport('merge')" class="btn-submit">Mesclar Dados</button>
               <button type="button" onclick="applyPendingBackupImport('replace')" class="btn-submit">Substituir Tudo</button>
             </div>
           </div>
@@ -995,8 +968,8 @@
             <input id="input-cloud-api-token" type="password" placeholder="Deixe vazio se não configurou token" class="form-input is-mono" style="font-size:12px;">
           </div>
           <div class="backup-actions-row">
-            <button type="button" onclick="saveCloudSyncSettings()" class="backup-btn">Salvar Conexão</button>
-            <button type="button" onclick="testAndSyncCloudNow()" class="backup-btn" style="background:#003049; color:#FFFFFF; border-color:#003049;">Sincronizar Agora</button>
+            <button type="button" onclick="saveCloudSyncSettings()" class="btn-submit">Salvar Conexão</button>
+            <button type="button" onclick="testAndSyncCloudNow()" class="btn-submit">Sincronizar Agora</button>
           </div>
         </div>
       </form>
@@ -2904,17 +2877,13 @@
         .replace(/'/g, '&#39;');
     }
 
-    /* Máscara automática HH:MM:
-       - Permite digitar livremente até 4 algarismos (ex: "2400" -> "24:00", "0830" -> "08:30").
-       - Preserva entrada manual com ":" após 1 dígito (ex: "1:30" -> normalizado para "01:30" no blur).
-       - No blur: 1-2 dígitos puros em duração viram minutos (45 -> 00:45); em relógio viram horas (8 -> 08:00). */
+    /* Máscara automática HH:MM */
     function formatDurationInput(input, event) {
       if (!input) return;
       input.classList.remove('is-invalid');
       const raw = String(input.value || '');
       const isDeleting = Boolean(event && event.inputType && event.inputType.startsWith('delete'));
 
-      // Se o usuário digitou ":" após 1 dígito (ex: "1:30" ou "8:00"), mantém a digitação manual
       if (/^\d:/.test(raw)) {
         const parts = raw.split(':');
         const left = parts[0].replace(/\D/g, '').slice(0, 1);
@@ -2923,7 +2892,6 @@
         return;
       }
 
-      // Formatação progressiva de até 4 algarismos para HH:MM
       const digits = raw.replace(/\D/g, '').slice(0, 4);
       if (digits.length === 0) {
         input.value = '';
@@ -3206,7 +3174,6 @@
       };
     }
 
-    /* Fórmula consistente para 1 ou N itens simultâneos */
     function sumCategoryDurationDraft(selCats, dursMap, simulMap) {
       let rawTotalMin = 0, seqTotalMin = 0, maxSimulMin = 0, simulCount = 0, filledCount = 0;
       (selCats || []).forEach(function (catId) {
@@ -3262,7 +3229,6 @@
       updateDailyTabIndicators();
     }
 
-    /* Orçamento 24h: pilares marcados como concomitantes (Simul.) correm em paralelo ao restante do dia (inclusive sono e demais pilares) */
     function computeDailyEffectiveMinutes(sleepMins, wkMins, wkSimul, itMins, itSimul, lsMins, lsSimul) {
       const safeSleep = Math.max(0, Number(sleepMins) || 0);
       const items = [
@@ -4519,7 +4485,7 @@
       }
     }
 
-    /* 8. FISIOLÓGICO (ÁGUA, SONO HÍBRIDO PROTEGIDO CONTRA 00:00 E KCAL SINCRONIZADO) */
+    /* 8. FISIOLÓGICO */
     function interpolateRgbStyle(rgbStart, rgbEnd, ratio) {
       const t = Math.max(0, Math.min(1, Number(ratio) || 0));
       const r = Math.round(rgbStart[0] + (rgbEnd[0] - rgbStart[0]) * t);
@@ -4787,7 +4753,7 @@
 
     function getBioDraftGptIn() {
       if (!Array.isArray(state.bioMealsDraft) || state.bioMealsDraft.length === 0) return null;
-      return Math.round(state.bioMealsDraft.reduce(function (acc, m) { return acc + (Number(m.gpt) || 0); }, 0) * 10) / 10;
+      return Math.round(state.bioMealsDraft.reduce(function (acc, m) { return acc + (Number(m.gpt) || 0) * 10; }, 0)) / 10;
     }
 
     function getBioDraftKcalOut() {
@@ -4806,7 +4772,6 @@
       return Math.max(0, 1 - Math.abs(b - goal) / Math.max(500, goal));
     }
 
-    /* Cor sincronizada com a nota real da Síntese Diária */
     function getKcalStatusColor(bal, goal) {
       const ratio = evaluateKcalBalanceRatioValue(bal, goal);
       if (ratio >= 0.72) return '#00873E';
@@ -5385,7 +5350,7 @@
     function describeSvgArc(cx, cy, r, startAngle, endAngle) {
       const safeEnd = Math.min(endAngle, startAngle + 359.5);
       if (safeEnd <= startAngle + 0.3) return '';
-      const start = polarToCartesian(cx, cy, r, safeEnd);
+      const start = polarToCartesian(cx, cy, safeEnd === endAngle ? r : r, safeEnd);
       const end = polarToCartesian(cx, cy, r, startAngle);
       const largeArcFlag = (safeEnd - startAngle) <= 180 ? '0' : '1';
       return 'M ' + start.x.toFixed(2) + ' ' + start.y.toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + largeArcFlag + ' 0 ' + end.x.toFixed(2) + ' ' + end.y.toFixed(2);
@@ -5608,7 +5573,6 @@
       return evaluateKcalBalanceRatioValue(ctx.kcalBal, kcalBalanceGoal);
     }
 
-    /* Reconhece meta 00:00 na data sem inflar dias totalmente vazios e pontua registros sem duração opcional */
     function calcPillarRatioWithQuality(entry, actualMin, goalMin, hasAnyDayActivity) {
       const isPlannedRest = goalMin <= 0;
       if (isPlannedRest) {
@@ -5687,6 +5651,7 @@
       };
     }
 
+    /* Gráfico de esferas primeiro, seguido pelo gráfico quaternário */
     function renderHomeQuaternary(ctx) {
       const d = buildSoberProfile(ctx);
       const iso = ctx.iso;
@@ -5729,27 +5694,6 @@
         + '<div class="sober-status-group">' + chips.join('') + '</div>'
         + '</div>'
         + '<div class="sober-svg-box">'
-        + '<svg viewBox="0 0 380 346" style="max-width:460px;">'
-        + '<polygon points="190,71 292,173 190,275 88,173" fill="none" stroke="#003049" stroke-opacity="0.24" stroke-width="1.6"/>'
-        + '<polygon points="190,122 241,173 190,224 139,173" fill="none" stroke="#DCE4E9" stroke-dasharray="3 3" stroke-width="1.3"/>'
-        + '<line x1="190" y1="71" x2="190" y2="275" stroke="#DCE4E9" stroke-width="1.3"/>'
-        + '<line x1="88" y1="173" x2="292" y2="173" stroke="#DCE4E9" stroke-width="1.3"/>'
-        + '<polygon points="' + ptN.x + ',' + ptN.y + ' ' + ptE.x + ',' + ptE.y + ' ' + ptS.x + ',' + ptS.y + ' ' + ptW.x + ',' + ptW.y + '" fill="rgba(0, 48, 73, 0.13)" stroke="#003049" stroke-width="2.5"/>'
-        + '<circle cx="' + cX + '" cy="' + cY + '" r="5.5" fill="#92140C" stroke="#FFFFFF" stroke-width="2"/>'
-        + '<g onclick="openDailyModal(\'bio\', \'' + iso + '\')" style="cursor:pointer;">'
-        + '<text x="190" y="26" text-anchor="middle" fill="#003049" font-family="Fira Code, monospace" font-size="13" font-weight="700">FISIOLÓGICO</text>'
-        + '<text x="190" y="48" text-anchor="middle" fill="#0070C0" font-family="Fira Code, monospace" font-size="16" font-weight="800">' + d.bioClusterPct + '%</text></g>'
-        + '<g onclick="openDailyModal(\'workouts\', \'' + iso + '\')" style="cursor:pointer;">'
-        + '<text x="338" y="166" text-anchor="middle" fill="#003049" font-family="Fira Code, monospace" font-size="12" font-weight="700">FÍSICO</text>'
-        + '<text x="338" y="186" text-anchor="middle" fill="#92140C" font-family="Fira Code, monospace" font-size="15" font-weight="800">' + wkDisplay + '</text></g>'
-        + '<g onclick="openDailyModal(\'leisure\', \'' + iso + '\')" style="cursor:pointer;">'
-        + '<text x="190" y="304" text-anchor="middle" fill="#003049" font-family="Fira Code, monospace" font-size="13" font-weight="700">SOCIAL</text>'
-        + '<text x="190" y="326" text-anchor="middle" fill="#27727D" font-family="Fira Code, monospace" font-size="16" font-weight="800">' + lsDisplay + '</text></g>'
-        + '<g onclick="openDailyModal(\'intel\', \'' + iso + '\')" style="cursor:pointer;">'
-        + '<text x="42" y="166" text-anchor="middle" fill="#003049" font-family="Fira Code, monospace" font-size="12" font-weight="700">INTELECTO</text>'
-        + '<text x="42" y="186" text-anchor="middle" fill="#3D405B" font-family="Fira Code, monospace" font-size="15" font-weight="800">' + itDisplay + '</text></g>'
-        + '</svg></div>'
-        + '<div class="sober-svg-box" style="padding-top:16px; border-top:1px solid rgba(0,48,73,0.1);">'
         + '<svg viewBox="0 0 400 410" style="max-width:460px;">'
         + '<line x1="120" y1="118" x2="145" y2="145" stroke="#003049" stroke-opacity="0.28" stroke-width="1.8" stroke-linecap="round"/>'
         + '<line x1="280" y1="118" x2="255" y2="145" stroke="#003049" stroke-opacity="0.28" stroke-width="1.8" stroke-linecap="round"/>'
@@ -5796,6 +5740,27 @@
         + '<text x="200" y="228" text-anchor="middle" fill="#003049" font-family="Fira Code, monospace" font-size="34" font-weight="800">' + d.bioClusterPct + '%</text>'
         + '</g>'
         + '</svg></div>'
+        + '<div class="sober-svg-box" style="padding-top:16px; border-top:1px solid rgba(0,48,73,0.1);">'
+        + '<svg viewBox="0 0 380 346" style="max-width:460px;">'
+        + '<polygon points="190,71 292,173 190,275 88,173" fill="none" stroke="#003049" stroke-opacity="0.24" stroke-width="1.6"/>'
+        + '<polygon points="190,122 241,173 190,224 139,173" fill="none" stroke="#DCE4E9" stroke-dasharray="3 3" stroke-width="1.3"/>'
+        + '<line x1="190" y1="71" x2="190" y2="275" stroke="#DCE4E9" stroke-width="1.3"/>'
+        + '<line x1="88" y1="173" x2="292" y2="173" stroke="#DCE4E9" stroke-width="1.3"/>'
+        + '<polygon points="' + ptN.x + ',' + ptN.y + ' ' + ptE.x + ',' + ptE.y + ' ' + ptS.x + ',' + ptS.y + ' ' + ptW.x + ',' + ptW.y + '" fill="rgba(0, 48, 73, 0.13)" stroke="#003049" stroke-width="2.5"/>'
+        + '<circle cx="' + cX + '" cy="' + cY + '" r="5.5" fill="#92140C" stroke="#FFFFFF" stroke-width="2"/>'
+        + '<g onclick="openDailyModal(\'bio\', \'' + iso + '\')" style="cursor:pointer;">'
+        + '<text x="190" y="26" text-anchor="middle" fill="#003049" font-family="Fira Code, monospace" font-size="13" font-weight="700">FISIOLÓGICO</text>'
+        + '<text x="190" y="48" text-anchor="middle" fill="#0070C0" font-family="Fira Code, monospace" font-size="16" font-weight="800">' + d.bioClusterPct + '%</text></g>'
+        + '<g onclick="openDailyModal(\'workouts\', \'' + iso + '\')" style="cursor:pointer;">'
+        + '<text x="338" y="166" text-anchor="middle" fill="#003049" font-family="Fira Code, monospace" font-size="12" font-weight="700">FÍSICO</text>'
+        + '<text x="338" y="186" text-anchor="middle" fill="#92140C" font-family="Fira Code, monospace" font-size="15" font-weight="800">' + wkDisplay + '</text></g>'
+        + '<g onclick="openDailyModal(\'leisure\', \'' + iso + '\')" style="cursor:pointer;">'
+        + '<text x="190" y="304" text-anchor="middle" fill="#003049" font-family="Fira Code, monospace" font-size="13" font-weight="700">SOCIAL</text>'
+        + '<text x="190" y="326" text-anchor="middle" fill="#27727D" font-family="Fira Code, monospace" font-size="16" font-weight="800">' + lsDisplay + '</text></g>'
+        + '<g onclick="openDailyModal(\'intel\', \'' + iso + '\')" style="cursor:pointer;">'
+        + '<text x="42" y="166" text-anchor="middle" fill="#003049" font-family="Fira Code, monospace" font-size="12" font-weight="700">INTELECTO</text>'
+        + '<text x="42" y="186" text-anchor="middle" fill="#3D405B" font-family="Fira Code, monospace" font-size="15" font-weight="800">' + itDisplay + '</text></g>'
+        + '</svg></div>'
         + '<div id="home-clinical-records" class="clinical-records-section"></div>'
         + '</div>';
     }
@@ -5823,28 +5788,6 @@
         }
 
         const ctx = buildHomeDayContext(iso);
-        const bio = ctx.bio;
-        const workout = ctx.workout;
-        const intel = ctx.intel;
-        const leisure = ctx.leisure;
-
-        const wkMin = workout && workout.minutes ? Number(workout.minutes) : 0;
-        const itMin = intel && intel.minutes ? Number(intel.minutes) : 0;
-        const lsMin = leisure && leisure.minutes ? Number(leisure.minutes) : 0;
-
-        document.getElementById('home-kpi-pillars').textContent = ctx.pillarsCount + '/4';
-        document.getElementById('home-kpi-date-sub').textContent = iso === todayISO ? ('hoje • ' + formatDateBR(iso)) : formatDateBR(iso);
-        document.getElementById('home-kpi-water').textContent = ctx.hasWater ? (formatLitersBR(bio.waterMl) + ' L') : '0,00 L';
-        document.getElementById('home-kpi-water-sub').textContent = (bio && Array.isArray(bio.waterLogs) ? bio.waterLogs.length : (ctx.hasWater ? 1 : 0)) + ' registros';
-        document.getElementById('home-kpi-sleep').textContent = ctx.hasSleep ? formatMinutes(bio.sleepMinutes) : '--:--';
-        document.getElementById('home-kpi-sleep-sub').textContent = (bio && bio.wakeTime) ? ('despertar ' + bio.wakeTime) : 'em horas';
-        document.getElementById('home-kpi-kcal').textContent = ctx.kcalBalLabel;
-        document.getElementById('home-kpi-gpt-sub').textContent = 'Prot.: ' + formatGptBR(ctx.gptTotal) + ' g';
-        document.getElementById('home-kpi-workout').textContent = formatMinutes(wkMin);
-        document.getElementById('home-kpi-workout-sub').textContent = workout ? ((workout.categories || []).length + ' grupos • em horas') : 'em horas';
-        document.getElementById('home-kpi-mind').textContent = formatMinutes(itMin + lsMin);
-        document.getElementById('home-kpi-mind-sub').textContent = formatMinutes(itMin) + ' int • ' + formatMinutes(lsMin) + ' soc';
-
         const stageEl = document.getElementById('home-proposal-stage');
         if (stageEl) stageEl.innerHTML = renderHomeQuaternary(ctx);
         renderHomeDailyRecords(iso);
