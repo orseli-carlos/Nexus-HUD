@@ -1,0 +1,3969 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#003049">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NEXUS FP">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+  <title>NEXUS FP // Finanças Pessoais</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rgb-navy: rgb(0, 48, 73);
+      --rgb-crimson: rgb(146, 20, 12);
+      --rgb-green: #00873E;
+      --rgb-gold: #D49500;
+      --rgb-silver: rgb(195, 206, 213);
+      --bg-page: #E6ECEF;
+      --bg-soft: #E7EDF0;
+      --bg-card-soft: #F7F9FB;
+      --bg-input: #F6F9FA;
+      --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-page);
+      color: var(--rgb-navy);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: 92px;
+    }
+    html.is-modal-locked, body.is-modal-locked { overflow: hidden !important; overscroll-behavior: none; }
+    ::selection { background: rgba(0, 48, 73, 0.15); color: var(--rgb-navy); }
+    button, input { font-family: inherit; }
+    button { border: none; background: none; padding: 0; color: inherit; cursor: pointer; }
+    svg { display: block; flex-shrink: 0; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #DCE4E9; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 48, 73, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--rgb-navy); }
+
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .view-enter { animation: fadeSlideUp 0.22s ease-out forwards; }
+    @keyframes pulseGlow { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.92); } }
+    .status-dot { animation: pulseGlow 2s infinite ease-in-out; }
+
+    .app-main { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 16px 12px; }
+
+    /* BARRA SUPERIOR FLUTUANTE (NEXUS HUD) */
+    .hud-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 auto 16px;
+    }
+    .hud-tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: fit-content;
+      max-width: 100%;
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 48, 73, 0.14);
+      border-radius: 999px;
+      padding: 5px 7px;
+      box-shadow: 0 6px 18px rgba(0, 48, 73, 0.06);
+    }
+    .hud-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: rgba(0, 48, 73, 0.72);
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .hud-tab-btn:hover { color: var(--rgb-navy); background: var(--bg-soft); }
+    .hud-tab-btn.is-active {
+      background: var(--rgb-navy);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0, 48, 73, 0.22);
+    }
+    .hud-tab-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--rgb-crimson);
+      flex-shrink: 0;
+    }
+    .hud-tab-btn.is-home .hud-tab-dot {
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--rgb-navy);
+      background: var(--rgb-crimson);
+    }
+    .hud-tab-btn.is-active .hud-tab-dot { background: #FFFFFF; }
+    .hud-tab-btn.is-home.is-active .hud-tab-dot { border-color: rgba(255, 255, 255, 0.55); background: #FFFFFF; }
+    .hud-tab-lbl { display: none; white-space: nowrap; }
+    .hud-tab-btn.is-active .hud-tab-lbl { display: inline; }
+
+    .hud-month-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 48, 73, 0.14);
+      border-radius: 999px;
+      padding: 5px 6px;
+      box-shadow: 0 6px 18px rgba(0, 48, 73, 0.06);
+    }
+    .hud-month-step {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--rgb-navy);
+      transition: background 0.15s ease;
+    }
+    .hud-month-step:hover { background: var(--bg-soft); }
+    .hud-month-label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--rgb-navy);
+      padding: 0 8px;
+      text-transform: uppercase;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    /* VIEWS & CARDS */
+    .view-stack { display: flex; flex-direction: column; gap: 20px; }
+    .view-stack.is-hidden { display: none; }
+    .ribbon-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 48, 73, 0.14);
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(0, 48, 73, 0.06);
+    }
+    .card-overflow { overflow: hidden; }
+
+    /* HERO BANNER */
+    .hero-banner {
+      background: var(--rgb-navy);
+      border-bottom: 4px solid var(--rgb-crimson);
+      border-radius: 16px;
+      padding: 20px 20px 54px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 25px rgba(0, 48, 73, 0.18);
+      text-align: center;
+    }
+    .hero-banner.is-compact { padding: 20px; }
+    .hero-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--rgb-silver);
+    }
+    .hero-title {
+      margin: 4px 0 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+      line-height: 1.2;
+    }
+    .hero-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--rgb-silver);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .sync-dot { width: 6px; height: 6px; border-radius: 999px; background: #34D399; }
+    .sync-dot.is-syncing { background: #FBBF24; }
+    .sync-dot.is-error { background: #FB7185; }
+
+    .hero-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .hero-opt-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: 1px solid rgba(195, 206, 213, 0.35);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      transition: background 0.15s ease;
+    }
+    .hero-opt-btn:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .btn-primary-desktop {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 16px;
+      background: var(--rgb-crimson);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary-desktop:hover { filter: brightness(1.1); }
+    .btn-primary-desktop:active { transform: scale(0.98); }
+
+    /* KPI GRIDS SOBREPOSTOS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 0 8px;
+      margin-top: -36px;
+    }
+    .kpi-grid.is-single {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 420px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .kpi-grid.is-triple {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kpi-grid.is-triple > :first-child {
+      grid-column: span 2;
+    }
+    .kpi-grid.is-pyramid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kpi-grid.is-pyramid > :first-child {
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+    .kpi-grid.is-quad {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kpi-card {
+      padding: 14px;
+      border-left: 4px solid var(--rgb-navy);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .kpi-card.is-crimson { border-left-color: var(--rgb-crimson); }
+    .kpi-card.is-green { border-left-color: var(--rgb-green); }
+    .kpi-card.is-gold { border-left-color: var(--rgb-gold); }
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(0, 48, 73, 0.65);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--rgb-navy);
+      margin-top: 4px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-value.is-crimson { color: var(--rgb-crimson); }
+    .kpi-value.is-green { color: var(--rgb-green); }
+    .kpi-value.is-gold { color: #B87D00; }
+    .kpi-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(0, 48, 73, 0.55);
+      margin-top: 3px;
+    }
+
+    /* PANEL HEADERS */
+    .panel-header {
+      background: var(--rgb-navy);
+      border-bottom: 4px solid var(--rgb-crimson);
+      padding: 15px 18px;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #FFFFFF;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .log-badge {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 12px;
+      background: var(--rgb-crimson);
+      color: #FFFFFF;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    /* FILTRO DE BOLINHAS (PANORAMA MENSAL) */
+    .dot-filter-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 48, 73, 0.16);
+      border-radius: 999px;
+      padding: 4px 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      flex-shrink: 0;
+    }
+    .dot-filter-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .dot-filter-btn:hover { background: var(--bg-soft); }
+    .dot-filter-btn.is-active {
+      background: var(--rgb-navy);
+      box-shadow: 0 2px 8px rgba(0, 48, 73, 0.28);
+      transform: scale(1.04);
+    }
+    .dot-filter-circle {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .dot-filter-circle.is-blue { background: #0070C0; }
+    .dot-filter-circle.is-green { background: #00873E; }
+    .dot-filter-circle.is-red { background: #92140C; }
+    .dot-filter-btn.is-active .dot-filter-circle {
+      border-color: #FFFFFF;
+      transform: scale(1.08);
+    }
+
+    /* SÍNTESE MENSAL (ESFERAS) */
+    .matrix-body { padding: 14px; display: flex; flex-direction: column; gap: 18px; }
+    .sober-surface {
+      background: linear-gradient(180deg, #FAFBFD 0%, #F2F6F8 100%);
+      border: 1px solid rgba(0, 48, 73, 0.12);
+      border-radius: 16px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sober-header-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 8px 10px;
+      border-bottom: 1px solid rgba(0, 48, 73, 0.08);
+    }
+    .sober-status-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .sober-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--bg-soft);
+      color: var(--rgb-navy);
+      border: 1px solid rgba(0, 48, 73, 0.12);
+    }
+    .sober-status-chip.is-alert { background: rgba(146, 20, 12, 0.1); color: var(--rgb-crimson); border-color: rgba(146, 20, 12, 0.28); }
+    .sober-status-chip.is-clean { background: rgba(0, 135, 62, 0.1); color: #007A37; border-color: rgba(0, 135, 62, 0.26); }
+    .sober-charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .sober-svg-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sober-svg-box svg { width: 100%; height: auto; max-width: 520px; overflow: visible; }
+
+    /* PANORAMA SPLINE & CATEGORIAS */
+    .spectrum-scroll { overflow-x: auto; padding-bottom: 4px; scroll-behavior: smooth; }
+    .spectrum-grid { display: block; width: 100%; min-width: 680px; padding: 4px 0 2px; }
+    .spline-svg { width: 100%; height: 158px; display: block; overflow: visible; }
+    .spline-days-row {
+      display: grid;
+      text-align: center;
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(195, 206, 213, 0.55);
+    }
+    .spline-day-lbl {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      color: rgba(0, 48, 73, 0.52);
+    }
+    .spline-day-lbl.is-today {
+      color: var(--rgb-crimson);
+      font-weight: 800;
+      background: rgba(146, 20, 12, 0.1);
+      border-radius: 4px;
+    }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      column-gap: 18px;
+      row-gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(195, 206, 213, 0.6);
+    }
+    .cat-mini-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .cat-mini-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cat-mini-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 118px;
+      min-width: 118px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 7px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cat-mini-metrics {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1;
+      flex-shrink: 0;
+      white-space: nowrap;
+      text-align: right;
+    }
+    .cat-mini-count { font-weight: 700; color: var(--rgb-navy); }
+    .cat-mini-pct { font-size: 10px; color: rgba(0, 48, 73, 0.56); margin-left: 4px; }
+    .cat-mini-track { width: 100%; height: 6px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
+    .cat-mini-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    /* TABELAS DESKTOP */
+    .table-desktop-wrap { display: none; overflow-x: auto; overflow-y: auto; max-height: 400px; }
+    .records-table { width: 100%; text-align: center; border-collapse: collapse; }
+    .records-table thead { position: sticky; top: 0; z-index: 10; }
+    .records-table thead tr {
+      background: var(--bg-soft);
+      color: var(--rgb-navy);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--rgb-silver);
+    }
+    .records-table th { padding: 12px 8px; white-space: nowrap; font-weight: 700; }
+    .records-table th.col-left { padding: 12px 16px; text-align: left; }
+    .records-table tbody tr { border-bottom: 1px solid rgba(195, 206, 213, 0.6); transition: background 0.15s ease; }
+    .records-table tbody tr:last-child { border-bottom: none; }
+    .records-table tbody tr:hover { background: rgba(231, 237, 240, 0.6); }
+    .records-table td { padding: 10px 8px; white-space: nowrap; font-size: 12.5px; }
+    .records-table td.td-date {
+      padding: 10px 16px;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--rgb-navy);
+    }
+    .records-table td.td-desc {
+      padding: 10px 16px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--rgb-navy);
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* PÍLULAS DE REGISTROS */
+    .cat-table-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 118px;
+      min-width: 118px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 11px;
+      color: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .amount-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 118px;
+      min-width: 118px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+    .amount-pill.is-in { background: var(--rgb-green); }
+    .amount-pill.is-out { background: var(--rgb-crimson); }
+    .amount-pill.is-res { background: var(--rgb-gold); }
+
+    .flag-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 118px;
+      min-width: 118px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 11px;
+      color: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+    .flag-pill:hover { filter: brightness(1.08); }
+    .flag-pill:active { transform: scale(0.97); }
+    .flag-pill.is-green { background: var(--rgb-green); }
+    .flag-pill.is-red { background: var(--rgb-crimson); }
+    .grp-empty {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 118px;
+      min-width: 118px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(0, 48, 73, 0.4);
+      background: var(--bg-soft);
+      border: 1px solid rgba(195, 206, 213, 0.8);
+    }
+
+    .action-group { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+    .icon-btn {
+      padding: 6px;
+      border-radius: 8px;
+      color: rgba(0, 48, 73, 0.55);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .icon-btn:hover { color: var(--rgb-navy); background: rgba(0, 48, 73, 0.1); }
+    .icon-btn.is-delete:hover { color: var(--rgb-crimson); background: rgba(146, 20, 12, 0.1); }
+
+    /* CARTÕES MOBILE PADRONIZADOS */
+    .mobile-list { display: block; max-height: 480px; overflow-y: auto; }
+    .mobile-entry {
+      padding: 13px 14px;
+      background: #FFFFFF;
+      border-bottom: 1px solid rgba(195, 206, 213, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .mobile-entry:last-child { border-bottom: none; }
+    .mobile-entry-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--bg-soft);
+    }
+    .mobile-date-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .mobile-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+    .mobile-dot.is-in { background: var(--rgb-green); }
+    .mobile-dot.is-out { background: var(--rgb-crimson); }
+    .mobile-dot.is-res { background: var(--rgb-gold); }
+    .mobile-date {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--rgb-navy);
+      flex-shrink: 0;
+    }
+    .mobile-desc {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--rgb-navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .mobile-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .mobile-icon-btn { padding: 5px; border-radius: 8px; color: rgba(0, 48, 73, 0.6); }
+    .mobile-icon-btn.is-delete { color: rgba(146, 20, 12, 0.72); }
+
+    .mobile-pills-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .mobile-pills-row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .mobile-uniform-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .mobile-uniform-pill.is-compact {
+      height: 28px;
+      padding: 0 4px;
+      font-size: 9.5px;
+    }
+    .mobile-uniform-pill.is-mono { font-family: var(--font-mono); font-size: 11.5px; }
+    .mobile-uniform-pill.is-compact.is-mono { font-size: 9.5px; }
+    .mobile-uniform-pill.is-in { background: var(--rgb-green); }
+    .mobile-uniform-pill.is-out { background: var(--rgb-crimson); }
+    .mobile-uniform-pill.is-res { background: var(--rgb-gold); }
+    .mobile-uniform-pill.is-green { background: var(--rgb-green); }
+    .mobile-uniform-pill.is-red { background: var(--rgb-crimson); }
+    .mobile-uniform-pill.is-empty {
+      background: var(--bg-soft);
+      color: rgba(0, 48, 73, 0.42);
+      border: 1px solid rgba(195, 206, 213, 0.8);
+      box-shadow: none;
+    }
+
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: rgba(0, 48, 73, 0.6);
+    }
+
+    /* DÍVIDAS PARCELADAS (ABA & LISTA DE PARCELAS) */
+    .debts-list-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+    .debt-card {
+      background: var(--bg-card-soft);
+      border: 1px solid rgba(0, 48, 73, 0.14);
+      border-left: 4px solid var(--rgb-crimson);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .debt-card:hover {
+      background: #FFFFFF;
+      border-color: rgba(0, 48, 73, 0.28);
+      box-shadow: 0 4px 12px rgba(0, 48, 73, 0.06);
+    }
+    .debt-card.is-settled {
+      border-left-color: var(--rgb-green);
+    }
+    .debt-card.is-settled:hover {
+      border-left-color: var(--rgb-green);
+    }
+    .debt-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--rgb-navy);
+      line-height: 1.3;
+      min-width: 0;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .debt-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .debt-status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 104px;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--rgb-crimson);
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .debt-status-pill.is-settled {
+      background: var(--rgb-green);
+    }
+    .installment-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 48, 73, 0.13);
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .installment-item:hover {
+      border-color: rgba(0, 48, 73, 0.34);
+      box-shadow: 0 2px 6px rgba(0, 48, 73, 0.05);
+    }
+    .installment-item.is-paid {
+      background: rgba(0, 135, 62, 0.07);
+      border-color: rgba(0, 135, 62, 0.34);
+    }
+    .installment-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .installment-checkbox {
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      accent-color: var(--rgb-green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .installment-num {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--bg-soft);
+      color: var(--rgb-navy);
+      flex-shrink: 0;
+    }
+    .installment-item.is-paid .installment-num {
+      background: rgba(0, 135, 62, 0.16);
+      color: #006B31;
+    }
+    .installment-date {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--rgb-navy);
+      white-space: nowrap;
+    }
+    .installment-item.is-paid .installment-date {
+      text-decoration: line-through;
+      color: rgba(0, 48, 73, 0.52);
+    }
+    .installment-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .installment-amount-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-input);
+      border: 1px solid var(--rgb-silver);
+      border-radius: 8px;
+      padding: 4px 7px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .installment-amount-wrap:focus-within {
+      border-color: var(--rgb-navy);
+      background: #FFFFFF;
+    }
+    .installment-currency {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: rgba(0, 48, 73, 0.55);
+      user-select: none;
+    }
+    .installment-amount-input {
+      width: 74px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      outline: none;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--rgb-navy);
+    }
+    .installment-tag {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .installment-tag.is-paid {
+      background: var(--rgb-green);
+      color: #FFFFFF;
+    }
+    .installment-tag.is-pending {
+      background: rgba(146, 20, 12, 0.1);
+      color: var(--rgb-crimson);
+    }
+    .modal-installments-box {
+      background: var(--bg-card-soft);
+      border: 1px solid rgba(195, 206, 213, 0.9);
+      border-radius: 12px;
+      padding: 10px;
+      max-height: 250px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .modal-installments-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .modal-installments-summary {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--rgb-green);
+    }
+
+    /* FAB MOBILE */
+    .mobile-fab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      padding: 12px;
+      background: rgba(230, 236, 239, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--rgb-silver);
+    }
+    .mobile-fab-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--rgb-crimson);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      box-shadow: 0 6px 16px rgba(146, 20, 12, 0.25);
+    }
+
+    /* MODAIS (ESTILO NEXUS HUD) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(0, 48, 73, 0.6);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      overscroll-behavior: contain;
+    }
+    .modal-overlay.is-open { display: flex; }
+    .modal-overlay.is-center { align-items: center; padding: 16px; }
+    .modal-overlay.is-topmost { z-index: 58; }
+    .modal-dialog {
+      background: #FFFFFF;
+      width: 100%;
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+      max-height: 92vh;
+      max-height: 92dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--rgb-silver);
+    }
+    .modal-dialog.is-small { max-width: 396px; border-radius: 18px; }
+    .modal-header {
+      background: var(--rgb-navy);
+      border-bottom: 4px solid var(--rgb-crimson);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+    .modal-title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .modal-subtitle { margin: 2px 0 0; font-size: 11px; color: var(--rgb-silver); }
+    .modal-close-btn {
+      padding: 8px;
+      border-radius: 12px;
+      color: var(--rgb-silver);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .modal-close-btn:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.1); }
+
+    /* BARRA DE ABAS FIXA NO MODAL (SAÍDAS / ENTRADAS & RESERVAS / DÍVIDAS PARCELADAS) */
+    .daily-modal-top {
+      background: var(--bg-card-soft);
+      border-bottom: 1px solid rgba(195, 206, 213, 0.85);
+      padding: 12px 16px;
+      flex-shrink: 0;
+    }
+    .daily-tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      background: var(--bg-page);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(195, 206, 213, 0.8);
+    }
+    .daily-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      color: rgba(0, 48, 73, 0.72);
+      text-align: center;
+      line-height: 1.15;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .daily-tab-btn:hover { color: var(--rgb-navy); background: rgba(255, 255, 255, 0.65); }
+    .daily-tab-btn.is-active {
+      background: var(--rgb-navy);
+      color: #FFFFFF;
+      box-shadow: 0 3px 8px rgba(0, 48, 73, 0.2);
+    }
+    .daily-tab-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(0, 48, 73, 0.22);
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .daily-tab-btn.is-active .daily-tab-indicator { background: rgba(255, 255, 255, 0.35); }
+    .daily-tab-btn.has-data .daily-tab-indicator { background: #00B050; transform: scale(1.15); }
+    .daily-tab-btn.is-active.has-data .daily-tab-indicator { background: #34D399; }
+
+    .modal-form {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+      min-height: 0;
+      -webkit-overflow-scrolling: touch;
+    }
+    .daily-panel { display: flex; flex-direction: column; gap: 15px; }
+    .daily-panel.is-hidden { display: none; }
+    .modal-footer-fixed {
+      padding: 14px 20px;
+      background: var(--bg-card-soft);
+      border-top: 1px solid rgba(195, 206, 213, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .form-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-field { min-width: 0; }
+    .form-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--rgb-navy);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .form-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--rgb-silver);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 15px;
+      color: var(--rgb-navy);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .form-input.is-mono { font-family: var(--font-mono); font-weight: 600; }
+    .form-input:focus { border-color: var(--rgb-navy); background: #FFFFFF; }
+
+    /* GRADE HARMÔNICA DE CATEGORIAS (MESMA LARGURA, ÚLTIMA LINHA CENTRALIZADA) */
+    .pills-grid-cats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .pill-cat-btn {
+      width: calc((100% - 8px) / 2);
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 11.5px;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+      border: 2px solid transparent;
+      opacity: 0.45;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .pill-cat-btn:hover { opacity: 0.85; }
+    .pill-cat-btn.is-selected {
+      opacity: 1;
+      border-color: var(--rgb-navy);
+      box-shadow: 0 0 0 2px rgba(0, 48, 73, 0.32);
+      transform: scale(1.02);
+    }
+
+    /* BOTÕES SIM / NÃO E ENTRADA / RESERVA */
+    .flag-toggle-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .flag-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #FFFFFF;
+      border: 2px solid transparent;
+      opacity: 0.42;
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .flag-btn.is-green { background: var(--rgb-green); }
+    .flag-btn.is-red { background: var(--rgb-crimson); }
+    .flag-btn.is-gold { background: var(--rgb-gold); }
+    .flag-btn:hover { opacity: 0.85; }
+    .flag-btn.is-selected {
+      opacity: 1;
+      border-color: var(--rgb-navy);
+      box-shadow: 0 0 0 2px rgba(0, 48, 73, 0.3);
+      transform: scale(1.02);
+    }
+
+    .btn-secondary {
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--bg-page);
+      color: var(--rgb-navy);
+      font-weight: 700;
+      font-size: 13px;
+      transition: background 0.15s ease;
+    }
+    .btn-secondary:hover { background: var(--rgb-silver); }
+    .btn-submit {
+      padding: 10px 20px;
+      border-radius: 12px;
+      background: var(--rgb-crimson);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(146, 20, 12, 0.25);
+      transition: filter 0.15s ease;
+    }
+    .btn-submit:hover { filter: brightness(1.1); }
+
+    .confirm-body { padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+    .confirm-text { margin: 0; font-size: 14px; font-weight: 600; color: var(--rgb-navy); line-height: 1.45; }
+    .modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+
+    /* OPÇÕES: NUVEM & BACKUP (NEXUS HUD) */
+    .options-section-card {
+      background: var(--bg-card-soft);
+      border: 1px solid rgba(195, 206, 213, 0.85);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .form-hint {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: rgba(0, 48, 73, 0.62);
+      line-height: 1.4;
+    }
+    .backup-actions-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .backup-actions-row .btn-submit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      text-align: center;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .backup-confirm-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(146, 20, 12, 0.06);
+      border: 1px solid rgba(146, 20, 12, 0.28);
+    }
+    .backup-confirm-box.is-visible { display: flex; }
+
+    /* TOASTS */
+    .toast-container {
+      position: fixed;
+      bottom: 80px;
+      right: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+    }
+    .toast-item {
+      pointer-events: auto;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border-left: 4px solid var(--rgb-silver);
+      background: var(--rgb-navy);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast-item.is-visible { opacity: 1; transform: translateY(0); }
+    .toast-item.is-emerald { border-left-color: #34D399; }
+    .toast-item.is-amber, .toast-item.is-rose { background: var(--rgb-crimson); border-left-color: rgba(255, 255, 255, 0.55); }
+
+    /* RESPONSIVIDADE */
+    @media (min-width: 520px) {
+      .categories-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .installment-tag { display: inline-block; }
+      .installment-amount-input { width: 84px; }
+    }
+    @media (min-width: 640px) {
+      body { padding-bottom: 32px; }
+      .app-main { padding: 24px; }
+      .hud-top-bar { margin-bottom: 20px; gap: 12px; }
+      .hud-tab-lbl { display: inline; }
+      .hud-tab-btn { padding: 0 13px; }
+      .hero-banner { border-radius: 24px; padding: 24px 32px 62px; }
+      .hero-banner.is-compact { padding: 24px 32px; }
+      .hero-eyebrow { font-size: 11px; }
+      .hero-title { font-size: 30px; }
+      .btn-primary-desktop { display: inline-flex; }
+      .mobile-fab-bar { display: none; }
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 0 20px; margin-top: -40px; }
+      .kpi-grid.is-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid.is-triple { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .kpi-grid.is-triple > :first-child { grid-column: auto; }
+      .kpi-grid.is-pyramid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 780px; margin-left: auto; margin-right: auto; }
+      .kpi-grid.is-quad { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 780px; margin-left: auto; margin-right: auto; }
+      .kpi-card { padding: 16px; }
+      .kpi-label { font-size: 11px; }
+      .kpi-value { font-size: 21px; }
+      .panel-header { padding: 16px 24px; }
+      .panel-title { font-size: 19px; }
+      .matrix-body { padding: 22px; }
+      .debts-list-body { padding: 18px 22px; gap: 10px; }
+      .debt-card { padding: 13px 18px; }
+      .debt-title { font-size: 15px; }
+      .sober-surface { padding: 18px 20px; }
+      .modal-overlay { align-items: center; padding: 16px; }
+      .modal-dialog { max-width: 580px; border-radius: 18px; }
+      .daily-modal-top { padding: 12px 20px; }
+      .daily-tab-btn { font-size: 12px; padding: 9px 8px; }
+      .pill-cat-btn { width: calc((100% - 16px) / 3); }
+      .toast-container { bottom: 20px; right: 20px; }
+    }
+    @media (min-width: 768px) {
+      .table-desktop-wrap { display: block; }
+      .mobile-list { display: none; }
+    }
+    @media (min-width: 960px) {
+      .categories-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .app-main { padding: 24px 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-main">
+    <!-- BARRA SUPERIOR FLUTUANTE -->
+    <div class="hud-top-bar">
+      <nav class="hud-tabs-bar" aria-label="Navegação NEXUS FP">
+        <button type="button" id="tab-btn-overview" onclick="switchTab('overview')" class="hud-tab-btn is-home is-active" title="Visão Geral">
+          <span class="hud-tab-dot"></span><span class="hud-tab-lbl">Visão Geral</span>
+        </button>
+        <button type="button" id="tab-btn-inres" onclick="switchTab('inres')" class="hud-tab-btn" title="Entradas &amp; Reservas">
+          <span class="hud-tab-dot"></span><span class="hud-tab-lbl">Entradas &amp; Reservas</span>
+        </button>
+        <button type="button" id="tab-btn-saidas" onclick="switchTab('saidas')" class="hud-tab-btn" title="Saídas">
+          <span class="hud-tab-dot"></span><span class="hud-tab-lbl">Saídas</span>
+        </button>
+        <button type="button" id="tab-btn-dividas" onclick="switchTab('dividas')" class="hud-tab-btn" title="Dívidas Parceladas">
+          <span class="hud-tab-dot"></span><span class="hud-tab-lbl">Dívidas Parceladas</span>
+        </button>
+      </nav>
+
+      <div class="hud-month-bar" aria-label="Competência mensal">
+        <button type="button" onclick="changeMonth(-1)" class="hud-month-step" title="Mês anterior" aria-label="Mês anterior">&lsaquo;</button>
+        <span id="hud-month-label" class="hud-month-label">DEZ 2026</span>
+        <button type="button" onclick="changeMonth(1)" class="hud-month-step" title="Próximo mês" aria-label="Próximo mês">&rsaquo;</button>
+      </div>
+    </div>
+
+    <!-- ABA 1: VISÃO GERAL -->
+    <section id="view-overview" class="view-stack view-enter">
+      <div>
+        <div class="hero-banner is-compact">
+          <div class="hero-row">
+            <div>
+              <span class="hero-eyebrow">NEXUS FP // FINANÇAS PESSOAIS</span>
+              <h1 class="hero-title">Visão Geral</h1>
+              <div class="hero-status-row">
+                <span class="sync-badge"><span id="ov-sync-status-dot" class="sync-dot status-dot"></span><span id="ov-sync-status-text">ONLINE</span></span>
+              </div>
+            </div>
+            <div class="hero-actions-row">
+              <button type="button" onclick="openOptionsModal()" class="hero-opt-btn">Opções</button>
+              <button type="button" onclick="openRecordModal('saida')" class="btn-primary-desktop"><span>+ Registrar</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SÍNTESE MENSAL (GRÁFICO DE ESFERAS) -->
+      <div class="ribbon-card card-overflow">
+        <div class="panel-header">
+          <h2 class="panel-title">SÍNTESE MENSAL</h2>
+          <span id="ov-synthesis-badge" class="log-badge">0 registros</span>
+        </div>
+        <div class="matrix-body">
+          <div id="ov-synthesis-stage"></div>
+        </div>
+      </div>
+
+      <!-- PANORAMA MENSAL (SPLINE + CATEGORIAS COM FILTRO DE BOLINHAS) -->
+      <div class="ribbon-card card-overflow">
+        <div class="panel-header">
+          <h2 class="panel-title">PANORAMA MENSAL</h2>
+          <div class="dot-filter-bar" role="group" aria-label="Filtro do Panorama Mensal">
+            <button type="button" id="pan-filter-total" onclick="setPanoramaFilter('total')" class="dot-filter-btn is-active" title="Gastos Totais" aria-label="Gastos Totais">
+              <span class="dot-filter-circle is-blue"></span>
+            </button>
+            <button type="button" id="pan-filter-planned" onclick="setPanoramaFilter('planned')" class="dot-filter-btn" title="Gastos Planejados" aria-label="Gastos Planejados">
+              <span class="dot-filter-circle is-green"></span>
+            </button>
+            <button type="button" id="pan-filter-unplanned" onclick="setPanoramaFilter('unplanned')" class="dot-filter-btn" title="Gastos Não Planejados" aria-label="Gastos Não Planejados">
+              <span class="dot-filter-circle is-red"></span>
+            </button>
+          </div>
+        </div>
+        <div class="matrix-body">
+          <div class="spectrum-scroll"><div id="panorama-spline" class="spectrum-grid"></div></div>
+          <div id="panorama-categories-grid" class="categories-grid"></div>
+        </div>
+      </div>
+
+      <!-- ÚLTIMOS REGISTROS DO MÊS (IDÊNTICO AO QUADRO DE SAÍDAS) -->
+      <div class="ribbon-card card-overflow">
+        <div class="panel-header">
+          <h2 class="panel-title">ÚLTIMOS REGISTROS</h2>
+          <span id="ov-recent-badge" class="log-badge">0 registros</span>
+        </div>
+        <div class="table-desktop-wrap">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th class="col-left">Data</th>
+                <th class="col-left">Descrição</th>
+                <th>Valor (R$)</th>
+                <th>Categoria</th>
+                <th>Planejado</th>
+                <th>Crédito</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="ov-recent-body"></tbody>
+          </table>
+        </div>
+        <div id="ov-recent-mobile" class="mobile-list"></div>
+      </div>
+    </section>
+
+    <!-- ABA 2: ENTRADAS & RESERVAS (UNIFICADA) -->
+    <section id="view-inres" class="view-stack view-enter is-hidden">
+      <div>
+        <div class="hero-banner">
+          <div class="hero-row">
+            <div>
+              <span class="hero-eyebrow">NEXUS FP // FLUXO POSITIVO &amp; PATRIMÔNIO</span>
+              <h1 class="hero-title">Entradas &amp; Reservas</h1>
+              <div class="hero-status-row">
+                <span class="sync-badge"><span id="inres-sync-status-dot" class="sync-dot status-dot"></span><span id="inres-sync-status-text">ONLINE</span></span>
+              </div>
+            </div>
+            <button type="button" onclick="openRecordModal('inres')" class="btn-primary-desktop"><span>+ Registrar</span></button>
+          </div>
+        </div>
+        <div class="kpi-grid is-pyramid">
+          <div class="ribbon-card kpi-card" id="inres-kpi-caixa-card">
+            <span class="kpi-label">Caixa</span>
+            <div id="inres-kpi-caixa" class="kpi-value">R$ 0,00</div>
+            <span class="kpi-sub">entradas − saídas − reservas</span>
+          </div>
+          <div class="ribbon-card kpi-card is-green">
+            <span class="kpi-label">Total de Entradas</span>
+            <div id="inres-kpi-in" class="kpi-value is-green">R$ 0,00</div>
+            <span id="inres-kpi-in-sub" class="kpi-sub">0 registros</span>
+          </div>
+          <div class="ribbon-card kpi-card is-gold">
+            <span class="kpi-label">Total Reservado</span>
+            <div id="inres-kpi-res" class="kpi-value is-gold">R$ 0,00</div>
+            <span id="inres-kpi-res-sub" class="kpi-sub">0% das entradas • 0 registros</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ribbon-card card-overflow">
+        <div class="panel-header">
+          <h2 class="panel-title">REGISTROS</h2>
+          <span id="inres-table-badge" class="log-badge">0 registros</span>
+        </div>
+        <div class="table-desktop-wrap">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th class="col-left">Data</th>
+                <th class="col-left">Descrição</th>
+                <th>Valor (R$)</th>
+                <th>Tipo</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="inres-table-body"></tbody>
+          </table>
+        </div>
+        <div id="inres-table-mobile" class="mobile-list"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: SAÍDAS -->
+    <section id="view-saidas" class="view-stack view-enter is-hidden">
+      <div>
+        <div class="hero-banner">
+          <div class="hero-row">
+            <div>
+              <span class="hero-eyebrow">NEXUS FP // CONTROLE DE GASTOS</span>
+              <h1 class="hero-title">Saídas</h1>
+              <div class="hero-status-row">
+                <span class="sync-badge"><span id="out-sync-status-dot" class="sync-dot status-dot"></span><span id="out-sync-status-text">ONLINE</span></span>
+              </div>
+            </div>
+            <button type="button" onclick="openRecordModal('saida')" class="btn-primary-desktop"><span>+ Registrar</span></button>
+          </div>
+        </div>
+        <div class="kpi-grid is-quad">
+          <div class="ribbon-card kpi-card" id="out-kpi-caixa-card">
+            <span class="kpi-label">Caixa</span>
+            <div id="out-kpi-caixa" class="kpi-value">R$ 0,00</div>
+            <span class="kpi-sub">entradas − saídas − reservas</span>
+          </div>
+          <div class="ribbon-card kpi-card is-crimson">
+            <span class="kpi-label">Total de Saídas</span>
+            <div id="out-kpi-total" class="kpi-value is-crimson">R$ 0,00</div>
+            <span id="out-kpi-count" class="kpi-sub">0 registros</span>
+          </div>
+          <div class="ribbon-card kpi-card is-crimson">
+            <span class="kpi-label">No Crédito</span>
+            <div id="out-kpi-credit" class="kpi-value is-crimson">R$ 0,00</div>
+            <span id="out-kpi-credit-pct" class="kpi-sub">0% das saídas</span>
+          </div>
+          <div class="ribbon-card kpi-card is-crimson">
+            <span class="kpi-label">Não Planejadas</span>
+            <div id="out-kpi-unplanned" class="kpi-value is-crimson">R$ 0,00</div>
+            <span id="out-kpi-unplanned-pct" class="kpi-sub">0% das saídas</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ribbon-card card-overflow">
+        <div class="panel-header">
+          <h2 class="panel-title">REGISTROS</h2>
+          <span id="out-table-badge" class="log-badge">0 registros</span>
+        </div>
+        <div class="table-desktop-wrap">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th class="col-left">Data</th>
+                <th class="col-left">Descrição</th>
+                <th>Valor (R$)</th>
+                <th>Categoria</th>
+                <th>Planejado</th>
+                <th>Crédito</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="out-table-body"></tbody>
+          </table>
+        </div>
+        <div id="out-table-mobile" class="mobile-list"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: DÍVIDAS PARCELADAS -->
+    <section id="view-dividas" class="view-stack view-enter is-hidden">
+      <div>
+        <div class="hero-banner">
+          <div class="hero-row">
+            <div>
+              <span class="hero-eyebrow">NEXUS FP // COMPROMISSOS PARCELADOS</span>
+              <h1 class="hero-title">Dívidas Parceladas</h1>
+              <div class="hero-status-row">
+                <span class="sync-badge"><span id="div-sync-status-dot" class="sync-dot status-dot"></span><span id="div-sync-status-text">ONLINE</span></span>
+              </div>
+            </div>
+            <button type="button" onclick="openRecordModal('divida')" class="btn-primary-desktop"><span>+ Registrar</span></button>
+          </div>
+        </div>
+        <div class="kpi-grid is-pyramid">
+          <div class="ribbon-card kpi-card" id="div-kpi-active-card">
+            <span class="kpi-label">Dívidas em Aberto</span>
+            <div id="div-kpi-active" class="kpi-value">0</div>
+            <span id="div-kpi-active-sub" class="kpi-sub">0 quitadas • 0 registradas</span>
+          </div>
+          <div class="ribbon-card kpi-card is-green">
+            <span class="kpi-label">Parcelas Pagas</span>
+            <div id="div-kpi-paid" class="kpi-value is-green">0</div>
+            <span id="div-kpi-paid-sub" class="kpi-sub">0% concluído</span>
+          </div>
+          <div class="ribbon-card kpi-card is-crimson">
+            <span class="kpi-label">Parcelas Pendentes</span>
+            <div id="div-kpi-pending" class="kpi-value is-crimson">0</div>
+            <span id="div-kpi-pending-sub" class="kpi-sub">0 vencendo neste mês</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ribbon-card card-overflow">
+        <div class="panel-header">
+          <h2 class="panel-title">REGISTROS</h2>
+          <span id="div-list-badge" class="log-badge">0 dívidas</span>
+        </div>
+        <div id="div-list-container" class="debts-list-body"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTÃO FLUTUANTE MOBILE -->
+  <div class="mobile-fab-bar">
+    <button type="button" onclick="openActiveTabModal()" class="mobile-fab-btn">+ Registrar</button>
+  </div>
+
+  <!-- MODAL UNIFICADO DE REGISTRO (SAÍDAS / ENTRADAS & RESERVAS / DÍVIDAS PARCELADAS) -->
+  <div id="modal-record" class="modal-overlay" onclick="onModalBackdropClick(event, 'modal-record')">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-record-title" class="modal-title">Novo Registro</h3>
+          <p class="modal-subtitle">Escolha a aba e preencha os campos desejados.</p>
+        </div>
+        <button type="button" onclick="closeRecordModal()" class="modal-close-btn" aria-label="Fechar">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="daily-modal-top">
+        <div class="daily-tabs-bar" role="tablist" aria-label="Tipo de registro">
+          <button type="button" id="modal-tab-saida" onclick="switchModalTab('saida')" class="daily-tab-btn is-active" role="tab">
+            <span class="daily-tab-indicator"></span><span>Saídas</span>
+          </button>
+          <button type="button" id="modal-tab-inres" onclick="switchModalTab('inres')" class="daily-tab-btn" role="tab">
+            <span class="daily-tab-indicator"></span><span>Entradas &amp; Reservas</span>
+          </button>
+          <button type="button" id="modal-tab-divida" onclick="switchModalTab('divida')" class="daily-tab-btn" role="tab">
+            <span class="daily-tab-indicator"></span><span>Dívidas Parceladas</span>
+          </button>
+        </div>
+      </div>
+
+      <form id="form-record" onsubmit="submitRecordForm(event)" novalidate class="modal-form">
+        <!-- PAINEL: SAÍDAS (DATA E VALOR -> DESCRIÇÃO -> CATEGORIAS -> PLANEJADO/CRÉDITO) -->
+        <div id="modal-panel-saida" class="daily-panel">
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="input-out-date" class="form-label">Data</label>
+              <input id="input-out-date" type="date" oninput="updateModalTabIndicators()" class="form-input is-mono">
+            </div>
+            <div class="form-field">
+              <label for="input-out-amount" class="form-label">Valor (R$)</label>
+              <input id="input-out-amount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0,00" oninput="updateModalTabIndicators()" class="form-input is-mono">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="input-out-desc" class="form-label">Descrição</label>
+            <input id="input-out-desc" type="text" maxlength="80" placeholder="Ex: Supermercado, Aluguel, Farmácia..." oninput="updateModalTabIndicators()" class="form-input">
+          </div>
+
+          <div class="form-field">
+            <label class="form-label">Categoria</label>
+            <div id="modal-out-categories" class="pills-grid-cats"></div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label class="form-label">Planejado</label>
+              <div class="flag-toggle-group">
+                <button type="button" id="btn-out-plan-yes" onclick="setModalFlag('planned', true)" class="flag-btn is-green">Sim</button>
+                <button type="button" id="btn-out-plan-no" onclick="setModalFlag('planned', false)" class="flag-btn is-red">Não</button>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Crédito</label>
+              <div class="flag-toggle-group">
+                <button type="button" id="btn-out-cred-yes" onclick="setModalFlag('credit', true)" class="flag-btn is-red">Sim</button>
+                <button type="button" id="btn-out-cred-no" onclick="setModalFlag('credit', false)" class="flag-btn is-green">Não</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAINEL UNIFICADO: ENTRADAS & RESERVAS -->
+        <div id="modal-panel-inres" class="daily-panel is-hidden">
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="input-inres-date" class="form-label">Data</label>
+              <input id="input-inres-date" type="date" oninput="updateModalTabIndicators()" class="form-input is-mono">
+            </div>
+            <div class="form-field">
+              <label for="input-inres-amount" class="form-label">Valor (R$)</label>
+              <input id="input-inres-amount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0,00" oninput="updateModalTabIndicators()" class="form-input is-mono">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="input-inres-desc" class="form-label">Descrição</label>
+            <input id="input-inres-desc" type="text" maxlength="80" placeholder="Ex: Salário, Freela, Reserva de Emergência..." oninput="updateModalTabIndicators()" class="form-input">
+          </div>
+
+          <div class="form-field">
+            <label class="form-label">Tipo de Lançamento</label>
+            <div class="flag-toggle-group">
+              <button type="button" id="btn-inres-entrada" onclick="setModalInResKind('entrada')" class="flag-btn is-green">Entrada</button>
+              <button type="button" id="btn-inres-reserva" onclick="setModalInResKind('reserva')" class="flag-btn is-gold">Reserva</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAINEL: DÍVIDAS PARCELADAS -->
+        <div id="modal-panel-divida" class="daily-panel is-hidden">
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="input-div-desc" class="form-label">Descrição</label>
+              <input id="input-div-desc" type="text" maxlength="80" placeholder="Ex: Notebook, Curso..." oninput="updateModalTabIndicators()" class="form-input">
+            </div>
+            <div class="form-field">
+              <label for="input-div-amount" class="form-label">Valor (R$)</label>
+              <input id="input-div-amount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0,00" oninput="onModalDebtAmountInput()" class="form-input is-mono">
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="input-div-count" class="form-label">Nº de Parcelas</label>
+              <input id="input-div-count" type="number" min="1" max="240" step="1" inputmode="numeric" placeholder="Ex: 12" oninput="onModalDebtCountInput()" class="form-input is-mono">
+            </div>
+            <div class="form-field">
+              <label for="input-div-first-date" class="form-label">1º Vencimento</label>
+              <input id="input-div-first-date" type="date" oninput="onModalDebtDateInput()" class="form-input is-mono">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <div class="modal-installments-header">
+              <label class="form-label" style="margin-bottom:0;">Cronograma de Parcelas</label>
+              <span id="modal-div-summary" class="modal-installments-summary"></span>
+            </div>
+            <div id="modal-div-installments-list" class="modal-installments-box"></div>
+          </div>
+        </div>
+      </form>
+
+      <div class="modal-footer-fixed">
+        <button type="button" onclick="closeRecordModal()" class="btn-secondary">Cancelar</button>
+        <button type="submit" form="form-record" class="btn-submit">Salvar Registro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: OPÇÕES (GOOGLE DRIVE & BACKUP JSON) -->
+  <div id="modal-options" class="modal-overlay" onclick="onModalBackdropClick(event, 'modal-options')">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Opções</h3>
+          <p class="modal-subtitle">Sincronização com o Google Drive e backup de segurança (.JSON).</p>
+        </div>
+        <button type="button" onclick="closeOptionsModal()" class="modal-close-btn" aria-label="Fechar">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="modal-form">
+        <div class="options-section-card">
+          <label class="form-label" style="margin-bottom:0;">Sincronização em Nuvem (PWA / Drive)</label>
+          <span id="cloud-sync-mode-hint" class="form-hint">Cole a URL do seu Web App do Google Apps Script (/exec) para sincronizar automaticamente com o seu Google Drive.</span>
+          <div class="form-field">
+            <label for="input-cloud-api-url" class="form-label">URL do Web App (Apps Script)</label>
+            <input id="input-cloud-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="form-input is-mono" style="font-size:12px;">
+          </div>
+          <div class="form-field">
+            <label for="input-cloud-api-token" class="form-label">Token de Acesso (Opcional)</label>
+            <input id="input-cloud-api-token" type="password" placeholder="Deixe vazio se não configurou token" class="form-input is-mono" style="font-size:12px;">
+          </div>
+          <div class="backup-actions-row">
+            <button type="button" onclick="saveCloudSyncSettings()" class="btn-submit">Salvar Conexão</button>
+            <button type="button" onclick="testAndSyncCloudNow()" class="btn-submit">Sincronizar Agora</button>
+          </div>
+        </div>
+
+        <div class="options-section-card">
+          <label class="form-label" style="margin-bottom:0;">Segurança &amp; Backup (.JSON)</label>
+          <div class="backup-actions-row">
+            <button type="button" onclick="exportBackupJson()" class="btn-submit">Exportar Backup</button>
+            <button type="button" onclick="triggerImportBackupJson()" class="btn-submit">Importar Backup</button>
+          </div>
+          <input id="input-import-backup-file" type="file" accept=".json,application/json" onchange="handleImportBackupFile(event)" style="display:none;">
+          <div id="backup-import-confirm-box" class="backup-confirm-box">
+            <p id="backup-import-confirm-text" class="confirm-text" style="font-size:12px;"></p>
+            <div class="modal-actions" style="flex-wrap:wrap;">
+              <button type="button" onclick="cancelPendingBackupImport()" class="btn-secondary">Cancelar</button>
+              <button type="button" onclick="applyPendingBackupImport('merge')" class="btn-submit">Mesclar</button>
+              <button type="button" onclick="applyPendingBackupImport('replace')" class="btn-submit">Substituir Tudo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-fixed">
+        <button type="button" onclick="closeOptionsModal()" class="btn-secondary">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO DE EXCLUSÃO -->
+  <div id="modal-delete" class="modal-overlay is-center is-topmost" onclick="onModalBackdropClick(event, 'modal-delete')">
+    <div class="modal-dialog is-small">
+      <div class="modal-header" style="padding: 14px 20px;">
+        <h3 class="modal-title" style="font-size: 16px;">Confirmar Exclusão</h3>
+      </div>
+      <div class="confirm-body">
+        <p id="modal-delete-text" class="confirm-text">Tem certeza que deseja excluir este registro?</p>
+        <div class="modal-actions">
+          <button type="button" onclick="closeDeleteModal()" class="btn-secondary">Não</button>
+          <button type="button" onclick="confirmDeleteRecord()" class="btn-submit">Sim, Excluir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* CONSTANTES E CATEGORIAS (GRADIENTES DO NEXUS HUD PULANDO A 1ª COR DE CADA BLOCO) */
+      const STORAGE_KEY = 'nexus_financas_pessoais_v3';
+      const OFFLINE_QUEUE_KEY = 'nexus_fp_offline_queue_v1';
+      const CLOUD_CFG_KEY = 'nexus_fp_cloud_cfg_v1';
+      const TOMBSTONE_TTL_MS = 120 * 24 * 60 * 60 * 1000;
+      const MAX_INSTALLMENTS = 240;
+      const MONTH_NAMES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+
+      const EXPENSE_CATEGORIES = [
+        { id: 'alimentacao',    name: 'Alimentação',    color: '#8F2200' },
+        { id: 'educacao',       name: 'Educação',       color: '#AB4A00' },
+        { id: 'entretenimento', name: 'Entretenimento', color: '#B85F00' },
+        { id: 'esporte',        name: 'Esporte',        color: '#C47100' },
+        { id: 'investimentos',  name: 'Investimentos',  color: '#D49500' },
+        { id: 'moradia',        name: 'Moradia',        color: '#1E5863' },
+        { id: 'pessoal',        name: 'Pessoal',        color: '#236570' },
+        { id: 'saude',          name: 'Saúde',          color: '#28727E' },
+        { id: 'transporte',     name: 'Transporte',     color: '#2D7F8B' },
+        { id: 'vestuario',      name: 'Vestuário',      color: '#338D99' },
+        { id: 'outros',         name: 'Outros',         color: '#3A9AA6' }
+      ];
+
+      const CATEGORY_MAP = {};
+      EXPENSE_CATEGORIES.forEach(function (c) { CATEGORY_MAP[c.id] = c; });
+
+      const EDIT_ICON_SVG = '<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>';
+      const DEL_ICON_SVG = '<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>';
+
+      /* ESTADO EM MEMÓRIA */
+      const state = {
+        activeTab: 'overview',
+        currentMonth: getTodayYM(),
+        panoramaFilter: 'total', // 'total' | 'planned' | 'unplanned'
+        records: [],
+        debts: [],
+        deletedTombstones: {},
+        pendingImportPayload: null,
+        modalTab: 'saida', // 'saida' | 'inres' | 'divida'
+        modalInResKind: null, // 'entrada' | 'reserva' | null
+        modalInstallments: [],
+        editingId: null,
+        editingDebtId: null,
+        modalCategory: null,
+        modalPlanned: null,
+        modalCredit: null,
+        pendingDeleteId: null,
+        pendingDeleteKind: 'record' // 'record' | 'debt'
+      };
+
+      let isSavingToDrive = false;
+      let isLoadingFromDrive = false;
+      let pendingSaveToDrive = false;
+      let isFlushingOfflineQueue = false;
+      let pendingRemoteMergeData = null;
+
+      /* UTILITÁRIOS DE DATA, MOEDA E SEGURANÇA */
+      function getTodayISO() {
+        const now = new Date();
+        return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      }
+
+      function getTodayYM() {
+        return getTodayISO().slice(0, 7);
+      }
+
+      function getDefaultDateForCurrentMonth() {
+        const today = getTodayISO();
+        if (today.slice(0, 7) === state.currentMonth) return today;
+        return state.currentMonth + '-01';
+      }
+
+      function addMonthsToISODate(isoDate, monthsToAdd) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
+        const parts = isoDate.split('-');
+        const year = parseInt(parts[0], 10);
+        const month = parseInt(parts[1], 10);
+        const day = parseInt(parts[2], 10);
+        const totalMonths = (year * 12 + (month - 1)) + monthsToAdd;
+        const targetYear = Math.floor(totalMonths / 12);
+        const targetMonth = (totalMonths % 12) + 1;
+        const maxDayInMonth = new Date(targetYear, targetMonth, 0).getDate();
+        const targetDay = Math.min(day, maxDayInMonth);
+        return String(targetYear).padStart(4, '0') + '-'
+          + String(targetMonth).padStart(2, '0') + '-'
+          + String(targetDay).padStart(2, '0');
+      }
+
+      function distributeAmountEvenly(totalAmount, count) {
+        const n = Math.max(0, Math.min(MAX_INSTALLMENTS, parseInt(count, 10) || 0));
+        if (n < 1) return [];
+        const totalCents = Math.max(0, Math.round((Number(totalAmount) || 0) * 100));
+        const baseCents = Math.floor(totalCents / n);
+        const remainder = totalCents - (baseCents * n);
+        const amounts = [];
+        for (let i = 0; i < n; i++) {
+          amounts.push((baseCents + (i < remainder ? 1 : 0)) / 100);
+        }
+        return amounts;
+      }
+
+      function sumInstallmentAmounts(installments) {
+        if (!Array.isArray(installments)) return 0;
+        const cents = installments.reduce(function (acc, inst) {
+          return acc + Math.max(0, Math.round((Number(inst && inst.amount) || 0) * 100));
+        }, 0);
+        return cents / 100;
+      }
+
+      function buildInstallmentSchedule(firstDueDate, totalCount, existingInstallments, totalAmountToDivide, preserveAmounts) {
+        const count = Math.max(0, Math.min(MAX_INSTALLMENTS, parseInt(totalCount, 10) || 0));
+        if (!firstDueDate || !/^\d{4}-\d{2}-\d{2}$/.test(firstDueDate) || count < 1) return [];
+        const prev = Array.isArray(existingInstallments) ? existingInstallments : [];
+        const dividedAmounts = distributeAmountEvenly(totalAmountToDivide, count);
+        const list = [];
+        for (let i = 0; i < count; i++) {
+          const prevItem = prev[i];
+          const prevPaid = prevItem ? Boolean(prevItem.paid) : false;
+          const hasPrevAmount = preserveAmounts && prevItem && typeof prevItem.amount !== 'undefined' && prevItem.amount !== null && !isNaN(Number(prevItem.amount));
+          const instAmount = hasPrevAmount
+            ? Math.max(0, Math.round((Number(prevItem.amount) || 0) * 100) / 100)
+            : (dividedAmounts[i] || 0);
+          list.push({
+            number: i + 1,
+            dueDate: addMonthsToISODate(firstDueDate, i),
+            amount: instAmount,
+            paid: prevPaid
+          });
+        }
+        return list;
+      }
+
+      function formatDateBR(iso) {
+        if (!iso || typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '--/--/----';
+        const p = iso.split('-');
+        return p[2] + '/' + p[1] + '/' + p[0];
+      }
+
+      function formatMonthLabel(ym) {
+        const p = String(ym || getTodayYM()).split('-');
+        const mIdx = Math.max(0, Math.min(11, parseInt(p[1], 10) - 1));
+        return MONTH_NAMES[mIdx] + ' ' + p[0];
+      }
+
+      function getDaysInMonth(ym) {
+        const p = String(ym || getTodayYM()).split('-');
+        return new Date(parseInt(p[0], 10), parseInt(p[1], 10), 0).getDate();
+      }
+
+      function formatBRL(val) {
+        const num = Number(val) || 0;
+        return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      function formatShortBRL(val) {
+        const num = Number(val) || 0;
+        const abs = Math.abs(num);
+        const sign = num < 0 ? '-' : '';
+        if (abs >= 1000000) return sign + 'R$ ' + (abs / 1000000).toFixed(1).replace('.', ',') + 'M';
+        if (abs >= 10000) return sign + 'R$ ' + (abs / 1000).toFixed(1).replace('.', ',') + 'k';
+        if (abs >= 1000) return sign + 'R$ ' + (abs / 1000).toFixed(2).replace('.', ',') + 'k';
+        return sign + 'R$ ' + abs.toFixed(0);
+      }
+
+      function clampPct(v) {
+        return Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getCategoryById(id) {
+        return CATEGORY_MAP[id] || CATEGORY_MAP.outros;
+      }
+
+      function showToast(message, type) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = 'toast-item is-' + (type || 'navy');
+        toast.textContent = message;
+        container.appendChild(toast);
+        requestAnimationFrame(function () { toast.classList.add('is-visible'); });
+        setTimeout(function () {
+          toast.classList.remove('is-visible');
+          setTimeout(function () { toast.remove(); }, 300);
+        }, 3200);
+      }
+
+      /* REGISTRO PWA (SERVICE WORKER) */
+      function registerPwaServiceWorker() {
+        if (isGoogleAppsScript()) return;
+        if (!('serviceWorker' in navigator)) return;
+        if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') return;
+        navigator.serviceWorker.register('./sw.js').catch(function (err) {
+          console.warn('Service Worker não registrado:', err);
+        });
+      }
+
+      /* SINCRONIZAÇÃO GOOGLE DRIVE (PADRÃO NEXUS HUD) */
+      function isGoogleAppsScript() {
+        return typeof google !== 'undefined' && google.script && google.script.run;
+      }
+
+      function isOnline() {
+        return typeof navigator === 'undefined' ? true : navigator.onLine !== false;
+      }
+
+      function isAnyModalOpen() {
+        return Boolean(document.querySelector('.modal-overlay.is-open'));
+      }
+
+      function getCloudConfig() {
+        try {
+          const raw = localStorage.getItem(CLOUD_CFG_KEY);
+          if (!raw) return { url: '', token: '' };
+          const parsed = JSON.parse(raw);
+          return {
+            url: String((parsed && parsed.url) || '').trim(),
+            token: String((parsed && parsed.token) || '').trim()
+          };
+        } catch (err) {
+          return { url: '', token: '' };
+        }
+      }
+
+      function saveCloudConfig(url, token) {
+        try {
+          const cleanUrl = String(url || '').trim();
+          const cleanToken = String(token || '').trim();
+          if (!cleanUrl) localStorage.removeItem(CLOUD_CFG_KEY);
+          else localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url: cleanUrl, token: cleanToken }));
+          return true;
+        } catch (err) {
+          console.error('Erro ao salvar configuração de nuvem:', err);
+          return false;
+        }
+      }
+
+      function hasCloudRemote() {
+        return isGoogleAppsScript() || Boolean(getCloudConfig().url);
+      }
+
+      function getOfflineQueue() {
+        try {
+          const raw = localStorage.getItem(OFFLINE_QUEUE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) { return []; }
+      }
+
+      function saveOfflineQueue(queue) {
+        try {
+          if (!queue || queue.length === 0) localStorage.removeItem(OFFLINE_QUEUE_KEY);
+          else localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue));
+        } catch (err) { console.error('Erro ao salvar fila offline:', err); }
+      }
+
+      function enqueueOfflineSync(action) {
+        const queue = getOfflineQueue();
+        queue.push({ ts: Date.now(), action: action || 'sync' });
+        saveOfflineQueue(queue);
+        return queue.length;
+      }
+
+      function clearOfflineQueue() {
+        saveOfflineQueue([]);
+      }
+
+      function setSyncStatus(mode, label) {
+        ['ov-', 'inres-', 'out-', 'div-'].forEach(function (prefix) {
+          const dot = document.getElementById(prefix + 'sync-status-dot');
+          const text = document.getElementById(prefix + 'sync-status-text');
+          if (!dot || !text) return;
+          dot.className = 'sync-dot status-dot' + (mode === 'syncing' ? ' is-syncing' : mode === 'error' ? ' is-error' : '');
+          text.textContent = label;
+        });
+      }
+
+      function sanitizeRecordsArray(rawArr) {
+        if (!Array.isArray(rawArr)) return [];
+        const byId = {};
+        rawArr.forEach(function (r) {
+          if (!r || typeof r !== 'object') return;
+          const id = String(r.id || '').trim() || ('rec_' + Math.random().toString(36).slice(2, 10));
+          const kind = (r.kind === 'entrada' || r.kind === 'reserva') ? r.kind : 'saida';
+          const dateStr = String(r.date || '').slice(0, 10);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+          const amount = Math.round(Math.max(0, Number(r.amount) || 0) * 100) / 100;
+          if (amount <= 0) return;
+          const cleaned = {
+            id: id,
+            kind: kind,
+            date: dateStr,
+            description: String(r.description || '').trim().slice(0, 80),
+            amount: amount,
+            category: kind === 'saida' ? getCategoryById(r.category).id : null,
+            planned: kind === 'saida' ? Boolean(r.planned) : null,
+            credit: kind === 'saida' ? Boolean(r.credit) : null,
+            updatedAt: Number(r.updatedAt) > 0 ? Number(r.updatedAt) : 1
+          };
+          if (!byId[id] || cleaned.updatedAt >= byId[id].updatedAt) byId[id] = cleaned;
+        });
+        return Object.keys(byId).map(function (k) { return byId[k]; });
+      }
+
+      function sanitizeDebtsArray(rawArr) {
+        if (!Array.isArray(rawArr)) return [];
+        const byId = {};
+        rawArr.forEach(function (d) {
+          if (!d || typeof d !== 'object') return;
+          const id = String(d.id || '').trim() || ('deb_' + Math.random().toString(36).slice(2, 10));
+          const desc = String(d.description || '').trim().slice(0, 80);
+          if (!desc) return;
+          const firstDueDate = String(d.firstDueDate || '').slice(0, 10);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(firstDueDate)) return;
+          const rawInst = Array.isArray(d.installments) ? d.installments : [];
+          const totalInstallments = Math.max(1, Math.min(MAX_INSTALLMENTS, parseInt(d.totalInstallments, 10) || rawInst.length || 1));
+          const rawTotalAmount = Math.max(0, Math.round((Number(d.totalAmount) || 0) * 100) / 100);
+          const hasInstAmounts = rawInst.length === totalInstallments && rawInst.some(function (it) { return it && Number(it.amount) > 0; });
+          const installments = buildInstallmentSchedule(firstDueDate, totalInstallments, rawInst, rawTotalAmount, hasInstAmounts);
+          if (installments.length === 0) return;
+          const computedTotal = sumInstallmentAmounts(installments);
+          const cleaned = {
+            id: id,
+            description: desc,
+            totalAmount: computedTotal > 0 ? computedTotal : rawTotalAmount,
+            totalInstallments: installments.length,
+            firstDueDate: firstDueDate,
+            installments: installments,
+            updatedAt: Number(d.updatedAt) > 0 ? Number(d.updatedAt) : 1
+          };
+          if (!byId[id] || cleaned.updatedAt >= byId[id].updatedAt) byId[id] = cleaned;
+        });
+        return Object.keys(byId).map(function (k) { return byId[k]; });
+      }
+
+      function pruneOldTombstones(rawTombs) {
+        const clean = {};
+        if (!rawTombs || typeof rawTombs !== 'object') return clean;
+        const cutoff = Date.now() - TOMBSTONE_TTL_MS;
+        Object.keys(rawTombs).forEach(function (k) {
+          const ts = Number(rawTombs[k]) || 0;
+          if (ts > cutoff) clean[k] = ts;
+        });
+        return clean;
+      }
+
+      function mergeTombstones(localTombs, remoteTombs) {
+        const merged = {};
+        const a = (localTombs && typeof localTombs === 'object') ? localTombs : {};
+        const b = (remoteTombs && typeof remoteTombs === 'object') ? remoteTombs : {};
+        Object.keys(a).concat(Object.keys(b)).forEach(function (k) {
+          merged[k] = Math.max(Number(a[k]) || 0, Number(b[k]) || 0);
+        });
+        return pruneOldTombstones(merged);
+      }
+
+      function mergeItemsById(localArr, remoteArr, tombstones, preferRemoteOnTie, sanitizerFn) {
+        const byId = {};
+        sanitizerFn(localArr).forEach(function (item) {
+          byId[item.id] = { item: item, ts: Number(item.updatedAt) || 1 };
+        });
+        sanitizerFn(remoteArr).forEach(function (item) {
+          const rTs = Number(item.updatedAt) || 1;
+          const existing = byId[item.id];
+          if (!existing || rTs > existing.ts || (rTs === existing.ts && preferRemoteOnTie)) {
+            byId[item.id] = { item: item, ts: rTs };
+          }
+        });
+        const merged = [];
+        Object.keys(byId).forEach(function (id) {
+          const cand = byId[id];
+          const tombTs = Number(tombstones[id]) || 0;
+          if (tombTs > cand.ts) return;
+          merged.push(cand.item);
+        });
+        return merged;
+      }
+
+      function buildStoragePayload() {
+        return {
+          version: '1.1',
+          app: 'NEXUS_FP',
+          lastModifiedAt: Date.now(),
+          currentMonth: state.currentMonth,
+          records: sanitizeRecordsArray(state.records),
+          debts: sanitizeDebtsArray(state.debts),
+          deletedTombstones: pruneOldTombstones(state.deletedTombstones)
+        };
+      }
+
+      function saveStateLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(buildStoragePayload()));
+          return { ok: true };
+        } catch (err) {
+          console.error('Erro ao salvar dados locais:', err);
+          return { ok: false, error: err && err.message ? err.message : 'Falha ao gravar localmente.' };
+        }
+      }
+
+      function applyRemoteDrivePayload(data, flushAfterMerge) {
+        const preferRemoteOnTie = !flushAfterMerge;
+        const mergedTombs = mergeTombstones(state.deletedTombstones, data.deletedTombstones);
+        state.deletedTombstones = mergedTombs;
+        state.records = mergeItemsById(state.records, data.records, mergedTombs, preferRemoteOnTie, sanitizeRecordsArray);
+        state.debts = mergeItemsById(state.debts, data.debts, mergedTombs, preferRemoteOnTie, sanitizeDebtsArray);
+        saveStateLocal();
+        renderAll();
+
+        if (flushAfterMerge || getOfflineQueue().length > 0) {
+          syncToDrive();
+          return;
+        }
+        setSyncStatus('synced', 'DRIVE SINCRONIZADO');
+      }
+
+      function syncToDrive() {
+        if (!hasCloudRemote()) return;
+        if (!isOnline()) {
+          const qCount = getOfflineQueue().length || enqueueOfflineSync('drive_offline');
+          setSyncStatus('syncing', 'OFFLINE • FILA (' + qCount + ')');
+          return;
+        }
+        if (isSavingToDrive || isLoadingFromDrive) { pendingSaveToDrive = true; return; }
+
+        isSavingToDrive = true;
+        setSyncStatus('syncing', isFlushingOfflineQueue ? 'SINCRONIZANDO FILA...' : 'SALVANDO NO DRIVE...');
+
+        const onSuccess = function (res) {
+          isSavingToDrive = false;
+          if (res && res.ok === false) {
+            pendingSaveToDrive = false;
+            isFlushingOfflineQueue = false;
+            if (getOfflineQueue().length === 0) enqueueOfflineSync('drive_retry');
+            setSyncStatus('error', 'ERRO NO DRIVE');
+            showToast('Erro ao salvar no Google Drive: ' + (res.error || 'falha no servidor.'), 'rose');
+            return;
+          }
+          if (pendingSaveToDrive) {
+            pendingSaveToDrive = false;
+            syncToDrive();
+          } else {
+            const flushedCount = getOfflineQueue().length;
+            const wasFlushing = isFlushingOfflineQueue;
+            isFlushingOfflineQueue = false;
+            clearOfflineQueue();
+            setSyncStatus('synced', 'DRIVE SINCRONIZADO');
+            if (wasFlushing && flushedCount > 0) {
+              showToast('Conexão restabelecida! Fila sincronizada com o Google Drive.', 'emerald');
+            }
+          }
+        };
+
+        const onFailure = function (err) {
+          isSavingToDrive = false;
+          pendingSaveToDrive = false;
+          isFlushingOfflineQueue = false;
+          console.error('Erro ao salvar no Google Drive:', err);
+          const qCount = getOfflineQueue().length || enqueueOfflineSync('drive_network_fail');
+          if (!isOnline()) {
+            setSyncStatus('syncing', 'OFFLINE • FILA (' + qCount + ')');
+          } else {
+            setSyncStatus('error', 'FALHA DE REDE • FILA (' + qCount + ')');
+            showToast('Oscilação de rede: mantido na fila para reenvio automático.', 'amber');
+          }
+        };
+
+        try {
+          const payloadJson = JSON.stringify(buildStoragePayload());
+          if (isGoogleAppsScript()) {
+            google.script.run
+              .withSuccessHandler(onSuccess)
+              .withFailureHandler(onFailure)
+              .saveFpToDrive(payloadJson);
+          } else {
+            const cfg = getCloudConfig();
+            fetch(cfg.url, {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'save', token: cfg.token || '', payload: payloadJson })
+            })
+              .then(function (resp) {
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                return resp.json();
+              })
+              .then(onSuccess)
+              .catch(onFailure);
+          }
+        } catch (err) {
+          onFailure(err);
+        }
+      }
+
+      function syncFromDrive(flushAfterMerge) {
+        if (!isOnline()) {
+          const qCount = getOfflineQueue().length;
+          setSyncStatus('syncing', qCount > 0 ? ('OFFLINE • FILA (' + qCount + ')') : 'OFFLINE');
+          return;
+        }
+        if (!hasCloudRemote()) { setSyncStatus('local', 'ONLINE'); return; }
+        if (isLoadingFromDrive || isSavingToDrive) return;
+        if (!flushAfterMerge && getOfflineQueue().length > 0) { processOfflineQueue(true); return; }
+
+        isLoadingFromDrive = true;
+        setSyncStatus('syncing', 'SINCRONIZANDO DRIVE...');
+
+        const onSuccess = function (res) {
+          isLoadingFromDrive = false;
+          if (isSavingToDrive) return;
+          if (res && res.ok === false) {
+            isFlushingOfflineQueue = false;
+            setSyncStatus('error', 'ERRO NO DRIVE');
+            showToast('Drive: ' + (res.error || 'falha ao carregar dados.'), 'rose');
+            return;
+          }
+          if (res && res.ok && res.data) {
+            if (isAnyModalOpen()) {
+              pendingRemoteMergeData = { data: res.data, flushAfterMerge: Boolean(flushAfterMerge) };
+              setSyncStatus('synced', 'DRIVE PRONTO (AGUARDANDO MODAL)');
+              return;
+            }
+            applyRemoteDrivePayload(res.data, flushAfterMerge);
+            return;
+          } else if (flushAfterMerge || pendingSaveToDrive) {
+            pendingSaveToDrive = false;
+            syncToDrive();
+            return;
+          }
+          setSyncStatus('synced', 'DRIVE SINCRONIZADO');
+        };
+
+        const onFailure = function (err) {
+          isLoadingFromDrive = false;
+          isFlushingOfflineQueue = false;
+          console.error('Erro ao carregar do Google Drive:', err);
+          if (!isOnline()) setSyncStatus('syncing', 'OFFLINE');
+          else {
+            setSyncStatus('error', 'ERRO NO DRIVE');
+            showToast('Não foi possível sincronizar com o Google Drive.', 'rose');
+          }
+        };
+
+        if (isGoogleAppsScript()) {
+          google.script.run
+            .withSuccessHandler(onSuccess)
+            .withFailureHandler(onFailure)
+            .loadFpFromDrive();
+        } else {
+          const cfg = getCloudConfig();
+          const sep = cfg.url.indexOf('?') >= 0 ? '&' : '?';
+          const loadUrl = cfg.url + sep + 'action=load&token=' + encodeURIComponent(cfg.token || '') + '&t=' + Date.now();
+          fetch(loadUrl, { method: 'GET', redirect: 'follow', cache: 'no-store' })
+            .then(function (resp) {
+              if (!resp.ok) throw new Error('HTTP ' + resp.status);
+              return resp.json();
+            })
+            .then(onSuccess)
+            .catch(onFailure);
+        }
+      }
+
+      function processOfflineQueue(fromNetworkEvent) {
+        if (!isOnline() || isSavingToDrive || isLoadingFromDrive) return;
+        const qCount = getOfflineQueue().length;
+        if (qCount === 0) {
+          if (fromNetworkEvent) {
+            setSyncStatus(hasCloudRemote() ? 'synced' : 'local', hasCloudRemote() ? 'DRIVE SINCRONIZADO' : 'ONLINE');
+          }
+          return;
+        }
+        if (hasCloudRemote()) {
+          isFlushingOfflineQueue = true;
+          syncFromDrive(true);
+        } else {
+          const localRes = saveStateLocal();
+          if (localRes.ok) {
+            clearOfflineQueue();
+            setSyncStatus('local', 'ONLINE');
+          }
+        }
+      }
+
+      /* PERSISTÊNCIA LOCAL + DISPARO NUVEM */
+      function loadState() {
+        try {
+          state.currentMonth = getTodayYM();
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state.records = [];
+            state.debts = [];
+            state.deletedTombstones = {};
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          state.records = sanitizeRecordsArray(parsed.records);
+          state.debts = sanitizeDebtsArray(parsed.debts);
+          state.deletedTombstones = pruneOldTombstones(parsed.deletedTombstones);
+        } catch (err) {
+          console.error('Erro ao carregar dados locais:', err);
+          state.records = [];
+          state.debts = [];
+        }
+      }
+
+      function saveState(skipCloudSync) {
+        const localRes = saveStateLocal();
+        if (!localRes.ok) {
+          showToast('Não foi possível gravar no armazenamento local.', 'rose');
+          return false;
+        }
+        if (skipCloudSync) return true;
+        if (!isOnline()) {
+          const qCount = enqueueOfflineSync('offline_change');
+          setSyncStatus('syncing', 'OFFLINE • FILA (' + qCount + ')');
+          return 'queued';
+        }
+        if (hasCloudRemote()) {
+          enqueueOfflineSync('drive_pending');
+          syncToDrive();
+        } else {
+          clearOfflineQueue();
+          setSyncStatus('local', 'ONLINE');
+        }
+        return true;
+      }
+
+      /* NAVEGAÇÃO */
+      function switchTab(tab) {
+        const normalized = (tab === 'entradas' || tab === 'reservas') ? 'inres' : tab;
+        const valid = ['overview', 'inres', 'saidas', 'dividas'];
+        state.activeTab = valid.indexOf(normalized) >= 0 ? normalized : 'overview';
+        valid.forEach(function (t) {
+          const view = document.getElementById('view-' + t);
+          const btn = document.getElementById('tab-btn-' + t);
+          if (view) view.classList.toggle('is-hidden', state.activeTab !== t);
+          if (btn) btn.classList.toggle('is-active', state.activeTab === t);
+        });
+      }
+
+      function changeMonth(delta) {
+        const p = state.currentMonth.split('-');
+        const dt = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1 + delta, 1);
+        state.currentMonth = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+        saveState(true);
+        renderAll();
+      }
+
+      function setPanoramaFilter(mode) {
+        state.panoramaFilter = (mode === 'planned' || mode === 'unplanned') ? mode : 'total';
+        ['total', 'planned', 'unplanned'].forEach(function (m) {
+          const btn = document.getElementById('pan-filter-' + m);
+          if (btn) btn.classList.toggle('is-active', state.panoramaFilter === m);
+        });
+        renderPanorama();
+      }
+
+      /* CÁLCULOS MENSAIS */
+      function getMonthRecords() {
+        return state.records
+          .filter(function (r) { return String(r.date || '').slice(0, 7) === state.currentMonth; })
+          .sort(function (a, b) {
+            const cmp = String(b.date || '').localeCompare(String(a.date || ''));
+            if (cmp !== 0) return cmp;
+            return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
+          });
+      }
+
+      function computeMonthMetrics(records) {
+        let totalIn = 0, countIn = 0;
+        let totalOut = 0, countOut = 0;
+        let outPlanned = 0, outUnplanned = 0;
+        let outCredit = 0, outCash = 0;
+        let totalRes = 0, countRes = 0;
+
+        records.forEach(function (r) {
+          const val = Number(r.amount) || 0;
+          if (r.kind === 'entrada') {
+            totalIn += val; countIn += 1;
+          } else if (r.kind === 'reserva') {
+            totalRes += val; countRes += 1;
+          } else {
+            totalOut += val; countOut += 1;
+            if (r.planned) outPlanned += val; else outUnplanned += val;
+            if (r.credit) outCredit += val; else outCash += val;
+          }
+        });
+
+        const netBalance = totalIn - totalOut - totalRes;
+        const pctResIn = totalIn > 0 ? clampPct((totalRes / totalIn) * 100) : 0;
+        const pctCreditOut = totalOut > 0 ? clampPct((outCredit / totalOut) * 100) : 0;
+        const pctPlannedOut = totalOut > 0 ? clampPct((outPlanned / totalOut) * 100) : 0;
+        const pctUnplannedOut = totalOut > 0 ? clampPct((outUnplanned / totalOut) * 100) : 0;
+
+        return {
+          totalIn: totalIn, countIn: countIn,
+          totalOut: totalOut, countOut: countOut,
+          outPlanned: outPlanned, outUnplanned: outUnplanned,
+          outCredit: outCredit, outCash: outCash,
+          totalRes: totalRes, countRes: countRes,
+          netBalance: netBalance,
+          pctResIn: pctResIn,
+          pctCreditOut: pctCreditOut,
+          pctPlannedOut: pctPlannedOut,
+          pctUnplannedOut: pctUnplannedOut
+        };
+      }
+
+      /* GRÁFICOS VETORIAIS (ESFERAS + SPLINE) */
+      function polarToCartesian(cx, cy, r, angleDeg) {
+        const rad = ((angleDeg - 90) * Math.PI) / 180.0;
+        return { x: cx + (r * Math.cos(rad)), y: cy + (r * Math.sin(rad)) };
+      }
+
+      function describeSvgArc(cx, cy, r, startAngle, endAngle) {
+        const safeEnd = Math.min(endAngle, startAngle + 359.5);
+        if (safeEnd <= startAngle + 0.3) return '';
+        const start = polarToCartesian(cx, cy, r, safeEnd);
+        const end = polarToCartesian(cx, cy, r, startAngle);
+        const largeArcFlag = (safeEnd - startAngle) <= 180 ? '0' : '1';
+        return 'M ' + start.x.toFixed(2) + ' ' + start.y.toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + largeArcFlag + ' 0 ' + end.x.toFixed(2) + ' ' + end.y.toFixed(2);
+      }
+
+      function buildSphereLink(a, b, strokeColor, strokeOpacity, strokeWidth, dotColor) {
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const ux = dx / dist;
+        const uy = dy / dist;
+        const x1 = a.x + ux * a.outerR;
+        const y1 = a.y + uy * a.outerR;
+        const x2 = b.x - ux * b.outerR;
+        const y2 = b.y - uy * b.outerR;
+        return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + strokeColor + '" stroke-opacity="' + strokeOpacity + '" stroke-width="' + strokeWidth + '" stroke-linecap="round"/>'
+          + '<circle cx="' + x1.toFixed(1) + '" cy="' + y1.toFixed(1) + '" r="3.6" fill="' + dotColor + '" stroke="#FFFFFF" stroke-width="1.5"/>';
+      }
+
+      function renderSoberSynthesis(m, totalCount) {
+        const stage = document.getElementById('ov-synthesis-stage');
+        if (!stage) return;
+
+        const pctOutIn = m.totalIn > 0 ? clampPct((m.totalOut / m.totalIn) * 100) : (m.totalOut > 0 ? 100 : 0);
+        const pctCaixaIn = m.totalIn > 0 ? clampPct((Math.max(0, m.netBalance) / m.totalIn) * 100) : 0;
+        const caixaColor = m.netBalance < 0 ? '#92140C' : (m.netBalance > 0 ? '#00873E' : '#003049');
+        const caixaArcPct = m.netBalance < 0 ? 100 : pctCaixaIn;
+
+        const nodes = {
+          caixa:  { x: 174, y: 168, r: 72, outerR: 81 },
+          in:     { x: 68,  y: 54,  r: 38, outerR: 43 },
+          res:    { x: 348, y: 94,  r: 38, outerR: 43 },
+          out:    { x: 274, y: 306, r: 43, outerR: 48 },
+          plan:   { x: 106, y: 346, r: 34, outerR: 38 },
+          unplan: { x: 236, y: 422, r: 34, outerR: 38 },
+          cred:   { x: 398, y: 360, r: 34, outerR: 38 }
+        };
+
+        const arcCaixa  = describeSvgArc(nodes.caixa.x,  nodes.caixa.y,  nodes.caixa.r,  0, caixaArcPct > 0 ? Math.max(4, (caixaArcPct / 100) * 359) : 0);
+        const arcIn     = describeSvgArc(nodes.in.x,     nodes.in.y,     nodes.in.r,     0, m.totalIn > 0 ? 359 : 0);
+        const arcRes    = describeSvgArc(nodes.res.x,    nodes.res.y,    nodes.res.r,    0, m.pctResIn > 0 ? Math.max(4, (m.pctResIn / 100) * 359) : 0);
+        const arcOut    = describeSvgArc(nodes.out.x,    nodes.out.y,    nodes.out.r,    0, pctOutIn > 0 ? Math.max(4, (pctOutIn / 100) * 359) : 0);
+        const arcPlan   = describeSvgArc(nodes.plan.x,   nodes.plan.y,   nodes.plan.r,   0, m.pctPlannedOut > 0 ? Math.max(4, (m.pctPlannedOut / 100) * 359) : 0);
+        const arcUnplan = describeSvgArc(nodes.unplan.x, nodes.unplan.y, nodes.unplan.r, 0, m.pctUnplannedOut > 0 ? Math.max(4, (m.pctUnplannedOut / 100) * 359) : 0);
+        const arcCred   = describeSvgArc(nodes.cred.x,   nodes.cred.y,   nodes.cred.r,   0, m.pctCreditOut > 0 ? Math.max(4, (m.pctCreditOut / 100) * 359) : 0);
+
+        const linksSvg = [
+          buildSphereLink(nodes.caixa, nodes.in,     '#003049', '0.32', '2',   '#00873E'),
+          buildSphereLink(nodes.caixa, nodes.res,    '#003049', '0.32', '2',   '#D49500'),
+          buildSphereLink(nodes.caixa, nodes.out,    '#003049', '0.36', '2.1', '#92140C'),
+          buildSphereLink(nodes.out,   nodes.plan,   '#92140C', '0.34', '1.6', '#00873E'),
+          buildSphereLink(nodes.out,   nodes.unplan, '#92140C', '0.34', '1.6', '#92140C'),
+          buildSphereLink(nodes.out,   nodes.cred,   '#92140C', '0.34', '1.6', '#92140C')
+        ].join('');
+
+        const chips = [];
+        if (m.netBalance < 0) {
+          chips.push('<span class="sober-status-chip is-alert">CAIXA NEGATIVO</span>');
+        } else if (totalCount > 0) {
+          chips.push('<span class="sober-status-chip is-clean">CAIXA EQUILIBRADO</span>');
+        } else {
+          chips.push('<span class="sober-status-chip">SEM LANÇAMENTOS</span>');
+        }
+
+        stage.innerHTML = '<div class="sober-surface">'
+          + '<div class="sober-header-line">'
+          + '<span class="hero-eyebrow" style="color:rgba(0,48,73,0.58); font-weight:700;">EQUILÍBRIO DO MÊS • ' + formatMonthLabel(state.currentMonth) + '</span>'
+          + '<div class="sober-status-group">' + chips.join('') + '</div>'
+          + '</div>'
+          + '<div class="sober-charts-grid">'
+          + '<div class="sober-svg-box"><svg viewBox="0 0 460 472">'
+          + '<defs>'
+          + '<filter id="caixa-emphasis-shadow" x="-25%" y="-25%" width="150%" height="150%">'
+          + '<feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#003049" flood-opacity="0.22"/>'
+          + '</filter>'
+          + '<radialGradient id="caixa-core-grad" cx="50%" cy="35%" r="70%">'
+          + '<stop offset="0%" stop-color="#FFFFFF"/>'
+          + '<stop offset="100%" stop-color="#E7EFF4"/>'
+          + '</radialGradient>'
+          + '</defs>'
+          + linksSvg
+          + '<g onclick="switchTab(\'inres\')" style="cursor:pointer;">'
+          + '<circle cx="' + nodes.in.x + '" cy="' + nodes.in.y + '" r="' + nodes.in.outerR + '" fill="none" stroke="#003049" stroke-opacity="0.16" stroke-width="1.3"/>'
+          + '<circle cx="' + nodes.in.x + '" cy="' + nodes.in.y + '" r="' + nodes.in.r + '" fill="#FFFFFF" stroke="#DCE4E9" stroke-width="2.3"/>'
+          + (arcIn ? '<path d="' + arcIn + '" fill="none" stroke="#00873E" stroke-width="3" stroke-linecap="round"/>' : '')
+          + '<text x="' + nodes.in.x + '" y="' + (nodes.in.y - 13) + '" text-anchor="middle" fill="rgba(0,48,73,0.65)" font-family="Fira Code, monospace" font-size="9" font-weight="700">ENTRADAS</text>'
+          + '<text x="' + nodes.in.x + '" y="' + (nodes.in.y + 5) + '" text-anchor="middle" fill="#003049" font-family="Fira Code, monospace" font-size="11.5" font-weight="800">' + formatShortBRL(m.totalIn) + '</text>'
+          + '<text x="' + nodes.in.x + '" y="' + (nodes.in.y + 21) + '" text-anchor="middle" fill="#00873E" font-family="Fira Code, monospace" font-size="9.5" font-weight="700">' + m.countIn + ' reg.</text></g>'
+          + '<g onclick="switchTab(\'inres\')" style="cursor:pointer;">'
+          + '<circle cx="' + nodes.res.x + '" cy="' + nodes.res.y + '" r="' + nodes.res.outerR + '" fill="none" stroke="#003049" stroke-opacity="0.16" stroke-width="1.3"/>'
+          + '<circle cx="' + nodes.res.x + '" cy="' + nodes.res.y + '" r="' + nodes.res.r + '" fill="#FFFFFF" stroke="#DCE4E9" stroke-width="2.3"/>'
+          + (arcRes ? '<path d="' + arcRes + '" fill="none" stroke="#D49500" stroke-width="3" stroke-linecap="round"/>' : '')
+          + '<text x="' + nodes.res.x + '" y="' + (nodes.res.y - 13) + '" text-anchor="middle" fill="rgba(0,48,73,0.65)" font-family="Fira Code, monospace" font-size="9" font-weight="700">RESERVAS</text>'
+          + '<text x="' + nodes.res.x + '" y="' + (nodes.res.y + 5) + '" text-anchor="middle" fill="#003049" font-family="Fira Code, monospace" font-size="11.5" font-weight="800">' + formatShortBRL(m.totalRes) + '</text>'
+          + '<text x="' + nodes.res.x + '" y="' + (nodes.res.y + 21) + '" text-anchor="middle" fill="#B87D00" font-family="Fira Code, monospace" font-size="10" font-weight="700">' + m.pctResIn + '%</text></g>'
+          + '<g filter="url(#caixa-emphasis-shadow)">'
+          + '<circle cx="' + nodes.caixa.x + '" cy="' + nodes.caixa.y + '" r="88" fill="none" stroke="' + caixaColor + '" stroke-opacity="0.14" stroke-width="1.5" stroke-dasharray="4 4"/>'
+          + '<circle cx="' + nodes.caixa.x + '" cy="' + nodes.caixa.y + '" r="' + nodes.caixa.outerR + '" fill="none" stroke="#003049" stroke-opacity="0.44" stroke-width="2.4"/>'
+          + '<circle cx="' + nodes.caixa.x + '" cy="' + nodes.caixa.y + '" r="' + nodes.caixa.r + '" fill="url(#caixa-core-grad)" stroke="#003049" stroke-opacity="0.24" stroke-width="3.2"/>'
+          + (arcCaixa ? '<path d="' + arcCaixa + '" fill="none" stroke="' + caixaColor + '" stroke-width="5.5" stroke-linecap="round"/>' : '')
+          + '<circle cx="' + nodes.caixa.x + '" cy="' + nodes.caixa.y + '" r="61" fill="none" stroke="#003049" stroke-opacity="0.14" stroke-dasharray="3 3" stroke-width="1.3"/>'
+          + '<text x="' + nodes.caixa.x + '" y="' + (nodes.caixa.y - 25) + '" text-anchor="middle" fill="#003049" font-family="Fira Code, monospace" font-size="12.5" font-weight="800" letter-spacing="1.6">CAIXA</text>'
+          + '<text x="' + nodes.caixa.x + '" y="' + (nodes.caixa.y + 9) + '" text-anchor="middle" fill="' + caixaColor + '" font-family="Fira Code, monospace" font-size="20" font-weight="800">' + formatShortBRL(m.netBalance) + '</text>'
+          + '<text x="' + nodes.caixa.x + '" y="' + (nodes.caixa.y + 33) + '" text-anchor="middle" fill="rgba(0,48,73,0.68)" font-family="Fira Code, monospace" font-size="11" font-weight="700">' + (m.totalIn > 0 ? Math.round((m.netBalance / m.totalIn) * 100) + '% das entr.' : 'saldo mês') + '</text></g>'
+          + '<g onclick="switchTab(\'saidas\')" style="cursor:pointer;">'
+          + '<circle cx="' + nodes.out.x + '" cy="' + nodes.out.y + '" r="' + nodes.out.outerR + '" fill="none" stroke="#92140C" stroke-opacity="0.24" stroke-width="1.5"/>'
+          + '<circle cx="' + nodes.out.x + '" cy="' + nodes.out.y + '" r="' + nodes.out.r + '" fill="#FFFFFF" stroke="#DCE4E9" stroke-width="2.5"/>'
+          + (arcOut ? '<path d="' + arcOut + '" fill="none" stroke="#92140C" stroke-width="3.3" stroke-linecap="round"/>' : '')
+          + '<text x="' + nodes.out.x + '" y="' + (nodes.out.y - 14) + '" text-anchor="middle" fill="rgba(0,48,73,0.68)" font-family="Fira Code, monospace" font-size="9.5" font-weight="700">SAÍDAS</text>'
+          + '<text x="' + nodes.out.x + '" y="' + (nodes.out.y + 5) + '" text-anchor="middle" fill="#92140C" font-family="Fira Code, monospace" font-size="13" font-weight="800">' + formatShortBRL(m.totalOut) + '</text>'
+          + '<text x="' + nodes.out.x + '" y="' + (nodes.out.y + 22) + '" text-anchor="middle" fill="rgba(0,48,73,0.6)" font-family="Fira Code, monospace" font-size="10" font-weight="700">' + pctOutIn + '%</text></g>'
+          + '<g onclick="switchTab(\'saidas\')" style="cursor:pointer;">'
+          + '<circle cx="' + nodes.plan.x + '" cy="' + nodes.plan.y + '" r="' + nodes.plan.outerR + '" fill="none" stroke="#003049" stroke-opacity="0.14" stroke-width="1.2"/>'
+          + '<circle cx="' + nodes.plan.x + '" cy="' + nodes.plan.y + '" r="' + nodes.plan.r + '" fill="#FFFFFF" stroke="#DCE4E9" stroke-width="2.1"/>'
+          + (arcPlan ? '<path d="' + arcPlan + '" fill="none" stroke="#00873E" stroke-width="2.7" stroke-linecap="round"/>' : '')
+          + '<text x="' + nodes.plan.x + '" y="' + (nodes.plan.y - 11) + '" text-anchor="middle" fill="rgba(0,48,73,0.65)" font-family="Fira Code, monospace" font-size="8" font-weight="700">PLANEJADAS</text>'
+          + '<text x="' + nodes.plan.x + '" y="' + (nodes.plan.y + 5) + '" text-anchor="middle" fill="#003049" font-family="Fira Code, monospace" font-size="10.5" font-weight="800">' + formatShortBRL(m.outPlanned) + '</text>'
+          + '<text x="' + nodes.plan.x + '" y="' + (nodes.plan.y + 20) + '" text-anchor="middle" fill="#00873E" font-family="Fira Code, monospace" font-size="9.5" font-weight="700">' + m.pctPlannedOut + '%</text></g>'
+          + '<g onclick="switchTab(\'saidas\')" style="cursor:pointer;">'
+          + '<circle cx="' + nodes.unplan.x + '" cy="' + nodes.unplan.y + '" r="' + nodes.unplan.outerR + '" fill="none" stroke="#003049" stroke-opacity="0.14" stroke-width="1.2"/>'
+          + '<circle cx="' + nodes.unplan.x + '" cy="' + nodes.unplan.y + '" r="' + nodes.unplan.r + '" fill="#FFFFFF" stroke="#DCE4E9" stroke-width="2.1"/>'
+          + (arcUnplan ? '<path d="' + arcUnplan + '" fill="none" stroke="#92140C" stroke-width="2.7" stroke-linecap="round"/>' : '')
+          + '<text x="' + nodes.unplan.x + '" y="' + (nodes.unplan.y - 11) + '" text-anchor="middle" fill="rgba(0,48,73,0.65)" font-family="Fira Code, monospace" font-size="8" font-weight="700">NÃO PLAN.</text>'
+          + '<text x="' + nodes.unplan.x + '" y="' + (nodes.unplan.y + 5) + '" text-anchor="middle" fill="#003049" font-family="Fira Code, monospace" font-size="10.5" font-weight="800">' + formatShortBRL(m.outUnplanned) + '</text>'
+          + '<text x="' + nodes.unplan.x + '" y="' + (nodes.unplan.y + 20) + '" text-anchor="middle" fill="#92140C" font-family="Fira Code, monospace" font-size="9.5" font-weight="700">' + m.pctUnplannedOut + '%</text></g>'
+          + '<g onclick="switchTab(\'saidas\')" style="cursor:pointer;">'
+          + '<circle cx="' + nodes.cred.x + '" cy="' + nodes.cred.y + '" r="' + nodes.cred.outerR + '" fill="none" stroke="#003049" stroke-opacity="0.14" stroke-width="1.2"/>'
+          + '<circle cx="' + nodes.cred.x + '" cy="' + nodes.cred.y + '" r="' + nodes.cred.r + '" fill="#FFFFFF" stroke="#DCE4E9" stroke-width="2.1"/>'
+          + (arcCred ? '<path d="' + arcCred + '" fill="none" stroke="#92140C" stroke-width="2.7" stroke-linecap="round"/>' : '')
+          + '<text x="' + nodes.cred.x + '" y="' + (nodes.cred.y - 11) + '" text-anchor="middle" fill="rgba(0,48,73,0.65)" font-family="Fira Code, monospace" font-size="8" font-weight="700">NO CRÉDITO</text>'
+          + '<text x="' + nodes.cred.x + '" y="' + (nodes.cred.y + 5) + '" text-anchor="middle" fill="#003049" font-family="Fira Code, monospace" font-size="10.5" font-weight="800">' + formatShortBRL(m.outCredit) + '</text>'
+          + '<text x="' + nodes.cred.x + '" y="' + (nodes.cred.y + 20) + '" text-anchor="middle" fill="#92140C" font-family="Fira Code, monospace" font-size="9.5" font-weight="700">' + m.pctCreditOut + '%</text></g>'
+          + '</svg></div>'
+          + '</div></div>';
+      }
+
+      function buildSmoothSplinePath(points, minY, maxY) {
+        if (!points || points.length < 2) return '';
+        let d = 'M ' + points[0].x.toFixed(1) + ' ' + points[0].y.toFixed(1);
+        for (let i = 0; i < points.length - 1; i++) {
+          const p0 = points[i === 0 ? 0 : i - 1];
+          const p1 = points[i];
+          const p2 = points[i + 1];
+          const p3 = points[i + 2 < points.length ? i + 2 : i + 1];
+          const cp1x = p1.x + (p2.x - p0.x) / 6;
+          const cp1y = Math.min(maxY, Math.max(minY, p1.y + (p2.y - p0.y) / 6));
+          const cp2x = p2.x - (p3.x - p1.x) / 6;
+          const cp2y = Math.min(maxY, Math.max(minY, p2.y - (p3.y - p1.y) / 6));
+          d += ' C ' + cp1x.toFixed(1) + ' ' + cp1y.toFixed(1) + ', ' + cp2x.toFixed(1) + ' ' + cp2y.toFixed(1) + ', ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1);
+        }
+        return d;
+      }
+
+      function renderPanorama() {
+        const records = getMonthRecords();
+        const mode = state.panoramaFilter;
+        const filteredSaidas = records.filter(function (r) {
+          if (r.kind !== 'saida') return false;
+          if (mode === 'planned') return Boolean(r.planned);
+          if (mode === 'unplanned') return !r.planned;
+          return true;
+        });
+
+        const daysInMonth = getDaysInMonth(state.currentMonth);
+        const dailyTotals = Array.from({ length: daysInMonth }, function () { return 0; });
+        const catTotals = {};
+        EXPENSE_CATEGORIES.forEach(function (c) { catTotals[c.id] = 0; });
+
+        let totalFiltered = 0;
+        filteredSaidas.forEach(function (r) {
+          const day = parseInt(String(r.date).slice(8, 10), 10);
+          const amt = Number(r.amount) || 0;
+          if (day >= 1 && day <= daysInMonth) dailyTotals[day - 1] += amt;
+          const catId = getCategoryById(r.category).id;
+          catTotals[catId] = (catTotals[catId] || 0) + amt;
+          totalFiltered += amt;
+        });
+
+        const cumulative = [];
+        let running = 0;
+        for (let i = 0; i < daysInMonth; i++) {
+          running += dailyTotals[i];
+          cumulative.push({ day: i + 1, daily: dailyTotals[i], acc: running });
+        }
+
+        const baseColor = mode === 'planned' ? '#00873E' : (mode === 'unplanned' ? '#92140C' : '#0070C0');
+        const svgW = 1040, svgH = 158, padTop = 28, padBottom = 16;
+        const usableH = svgH - padTop - padBottom;
+        const baseY = padTop + usableH;
+        const colStep = svgW / daysInMonth;
+        const maxVal = Math.max(10, running);
+
+        const todayISO = getTodayISO();
+        const todayDay = todayISO.slice(0, 7) === state.currentMonth ? parseInt(todayISO.slice(8, 10), 10) : -1;
+
+        const pts = cumulative.map(function (c, idx) {
+          const x = colStep * idx + colStep / 2;
+          const y = baseY - (c.acc / maxVal) * usableH;
+          return { x: x, y: y, day: c.day, daily: c.daily, acc: c.acc };
+        });
+
+        const smoothLine = running > 0 ? buildSmoothSplinePath(pts, padTop - 4, baseY + 2) : '';
+        const smoothArea = smoothLine
+          ? smoothLine + ' L ' + pts[pts.length - 1].x.toFixed(1) + ' ' + baseY.toFixed(1) + ' L ' + pts[0].x.toFixed(1) + ' ' + baseY.toFixed(1) + ' Z'
+          : '';
+
+        const gridLines = [0.25, 0.5, 0.75, 1].map(function (r) {
+          const gy = (baseY - r * usableH).toFixed(1);
+          return '<line x1="8" y1="' + gy + '" x2="' + (svgW - 8) + '" y2="' + gy + '" stroke="#E2E9ED" stroke-dasharray="3 3" stroke-width="1"/>';
+        }).join('');
+
+        let todayHighlight = '';
+        if (todayDay >= 1 && todayDay <= daysInMonth) {
+          const hx = (colStep * (todayDay - 1)).toFixed(1);
+          const hc = (colStep * (todayDay - 1) + colStep / 2).toFixed(1);
+          todayHighlight = '<rect x="' + hx + '" y="' + (padTop - 8) + '" width="' + colStep.toFixed(1) + '" height="' + (usableH + 8) + '" rx="6" fill="rgba(146,20,12,0.06)"/>'
+            + '<line x1="' + hc + '" y1="' + (padTop - 8) + '" x2="' + hc + '" y2="' + baseY + '" stroke="rgba(146,20,12,0.3)" stroke-dasharray="3 3" stroke-width="1.2"/>';
+        }
+
+        const dots = pts.map(function (p, idx) {
+          const isLast = idx === pts.length - 1;
+          const hasSpend = p.daily > 0;
+          const showLabel = running > 0 && (hasSpend || isLast);
+          const tip = 'Dia ' + String(p.day).padStart(2, '0') + ': +' + formatBRL(p.daily) + ' • Acumulado: ' + formatBRL(p.acc);
+          if (!hasSpend && !isLast) {
+            return '<g><title>' + escapeHtml(tip) + '</title><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="2" fill="#DCE4E9"/></g>';
+          }
+          return '<g><title>' + escapeHtml(tip) + '</title>'
+            + (showLabel ? '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 9).toFixed(1) + '" text-anchor="middle" fill="' + baseColor + '" font-family="Fira Code, monospace" font-size="9" font-weight="700">' + formatShortBRL(p.acc) + '</text>' : '')
+            + '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (isLast ? '4.5' : '3.6') + '" fill="#FFFFFF" stroke="' + baseColor + '" stroke-width="2.4"/></g>';
+        }).join('');
+
+        const daysRow = '<div class="spline-days-row" style="grid-template-columns: repeat(' + daysInMonth + ', minmax(0, 1fr));">'
+          + cumulative.map(function (c) {
+            return '<span class="spline-day-lbl' + (c.day === todayDay ? ' is-today' : '') + '">' + String(c.day).padStart(2, '0') + '</span>';
+          }).join('') + '</div>';
+
+        const splineEl = document.getElementById('panorama-spline');
+        if (splineEl) {
+          splineEl.innerHTML = '<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" class="spline-svg">'
+            + '<defs><linearGradient id="grad-fp-pan" x1="0" y1="0" x2="0" y2="1">'
+            + '<stop offset="0%" stop-color="' + baseColor + '" stop-opacity="0.22"/>'
+            + '<stop offset="100%" stop-color="' + baseColor + '" stop-opacity="0.02"/>'
+            + '</linearGradient></defs>'
+            + todayHighlight + gridLines
+            + '<line x1="8" y1="' + baseY + '" x2="' + (svgW - 8) + '" y2="' + baseY + '" stroke="#C3CED5" stroke-width="1"/>'
+            + (smoothArea ? '<path d="' + smoothArea + '" fill="url(#grad-fp-pan)"/>' : '')
+            + (smoothLine ? '<path d="' + smoothLine + '" fill="none" stroke="' + baseColor + '" stroke-width="2.5" stroke-linecap="round"/>' : '')
+            + dots + '</svg>' + daysRow;
+
+          const scrollWrap = splineEl.parentElement;
+          if (scrollWrap && todayDay >= 1 && todayDay <= daysInMonth) {
+            requestAnimationFrame(function () {
+              const totalScrollW = scrollWrap.scrollWidth;
+              const clientW = scrollWrap.clientWidth;
+              if (totalScrollW > clientW) {
+                const ratio = (todayDay - 0.5) / daysInMonth;
+                const target = Math.max(0, Math.min(totalScrollW - clientW, (ratio * totalScrollW) - (clientW / 2)));
+                scrollWrap.scrollLeft = target;
+              }
+            });
+          }
+        }
+
+        const catGrid = document.getElementById('panorama-categories-grid');
+        if (catGrid) {
+          catGrid.innerHTML = EXPENSE_CATEGORIES.map(function (cat) {
+            const val = catTotals[cat.id] || 0;
+            const pct = totalFiltered > 0 ? (val / totalFiltered) * 100 : 0;
+            return '<div class="cat-mini-item">'
+              + '<div class="cat-mini-top">'
+              + '<span class="cat-mini-badge" style="background-color: ' + cat.color + ';">' + escapeHtml(cat.name) + '</span>'
+              + '<div class="cat-mini-metrics"><span class="cat-mini-count">' + formatBRL(val) + '</span><span class="cat-mini-pct">(' + pct.toFixed(1) + '%)</span></div>'
+              + '</div>'
+              + '<div class="cat-mini-track"><div class="cat-mini-fill" style="width: ' + Math.min(100, pct).toFixed(1) + '%; background-color: ' + cat.color + ';"></div></div>'
+              + '</div>';
+          }).join('');
+        }
+      }
+
+      /* RENDERIZAÇÃO DE TABELAS E CARTÕES MOBILE */
+      function renderActionButtons(id, isMobile) {
+        const cls = isMobile ? 'mobile-icon-btn' : 'icon-btn';
+        const wrap = isMobile ? 'mobile-actions' : 'action-group';
+        return '<div class="' + wrap + '">'
+          + '<button type="button" onclick="editRecord(\'' + id + '\')" title="Editar registro" class="' + cls + '">' + EDIT_ICON_SVG + '</button>'
+          + '<button type="button" onclick="askDeleteRecord(\'' + id + '\')" title="Excluir registro" class="' + cls + ' is-delete">' + DEL_ICON_SVG + '</button>'
+          + '</div>';
+      }
+
+      function renderUnifiedRowDesktop(r) {
+        let catHtml = '';
+        let planHtml = '<span class="grp-empty">--</span>';
+        let credHtml = '<span class="grp-empty">--</span>';
+        let amtCls = 'is-out';
+
+        if (r.kind === 'entrada') {
+          catHtml = '<span class="cat-table-pill" style="background-color: var(--rgb-green);">Entrada</span>';
+          amtCls = 'is-in';
+        } else if (r.kind === 'reserva') {
+          catHtml = '<span class="cat-table-pill" style="background-color: var(--rgb-gold);">Reserva</span>';
+          amtCls = 'is-res';
+        } else {
+          const cat = getCategoryById(r.category);
+          catHtml = '<span class="cat-table-pill" style="background-color: ' + cat.color + ';">' + escapeHtml(cat.name) + '</span>';
+          planHtml = '<button type="button" onclick="toggleRecordFlag(\'' + r.id + '\', \'planned\')" class="flag-pill ' + (r.planned ? 'is-green' : 'is-red') + '" title="Alternar Planejado">' + (r.planned ? 'Sim' : 'Não') + '</button>';
+          credHtml = '<button type="button" onclick="toggleRecordFlag(\'' + r.id + '\', \'credit\')" class="flag-pill ' + (r.credit ? 'is-red' : 'is-green') + '" title="Alternar Crédito">' + (r.credit ? 'Sim' : 'Não') + '</button>';
+        }
+
+        return '<tr>'
+          + '<td class="td-date">' + formatDateBR(r.date) + '</td>'
+          + '<td class="td-desc" title="' + escapeHtml(r.description) + '">' + escapeHtml(r.description || 'Sem descrição') + '</td>'
+          + '<td><span class="amount-pill ' + amtCls + '">' + formatBRL(r.amount) + '</span></td>'
+          + '<td>' + catHtml + '</td>'
+          + '<td>' + planHtml + '</td>'
+          + '<td>' + credHtml + '</td>'
+          + '<td>' + renderActionButtons(r.id, false) + '</td>'
+          + '</tr>';
+      }
+
+      function renderUnifiedCardMobile(r) {
+        let dotCls = 'is-out';
+        let valCls = 'is-out';
+        let catBg = '#3A9AA6';
+        let catLbl = 'Outros';
+
+        if (r.kind === 'entrada') {
+          dotCls = 'is-in'; valCls = 'is-in'; catBg = 'var(--rgb-green)'; catLbl = 'Entrada';
+        } else if (r.kind === 'reserva') {
+          dotCls = 'is-res'; valCls = 'is-res'; catBg = 'var(--rgb-gold)'; catLbl = 'Reserva';
+        } else {
+          const cat = getCategoryById(r.category);
+          catBg = cat.color; catLbl = cat.name;
+        }
+
+        const planPill = r.kind === 'saida'
+          ? '<button type="button" onclick="toggleRecordFlag(\'' + r.id + '\', \'planned\')" class="mobile-uniform-pill is-compact ' + (r.planned ? 'is-green' : 'is-red') + '">Plan: ' + (r.planned ? 'Sim' : 'Não') + '</button>'
+          : '<span class="mobile-uniform-pill is-compact is-mono is-empty">--</span>';
+
+        const credPill = r.kind === 'saida'
+          ? '<button type="button" onclick="toggleRecordFlag(\'' + r.id + '\', \'credit\')" class="mobile-uniform-pill is-compact ' + (r.credit ? 'is-red' : 'is-green') + '">Créd: ' + (r.credit ? 'Sim' : 'Não') + '</button>'
+          : '<span class="mobile-uniform-pill is-compact is-mono is-empty">--</span>';
+
+        return '<div class="mobile-entry">'
+          + '<div class="mobile-entry-top">'
+          + '<div class="mobile-date-wrap">'
+          + '<span class="mobile-dot ' + dotCls + '"></span>'
+          + '<span class="mobile-date">' + formatDateBR(r.date) + '</span>'
+          + '<span class="mobile-desc" title="' + escapeHtml(r.description) + '">' + escapeHtml(r.description || 'Sem descrição') + '</span>'
+          + '</div>'
+          + renderActionButtons(r.id, true)
+          + '</div>'
+          + '<div class="mobile-pills-row-4">'
+          + '<span class="mobile-uniform-pill is-compact is-mono ' + valCls + '">' + formatBRL(r.amount) + '</span>'
+          + '<span class="mobile-uniform-pill is-compact" style="background-color: ' + catBg + ';" title="' + escapeHtml(catLbl) + '">' + escapeHtml(catLbl) + '</span>'
+          + planPill
+          + credPill
+          + '</div>'
+          + '</div>';
+      }
+
+      function renderInResList(list, tbodyId, mobileId, badgeId, emptyMsg) {
+        const badge = document.getElementById(badgeId);
+        const tbody = document.getElementById(tbodyId);
+        const mobile = document.getElementById(mobileId);
+        if (badge) badge.textContent = list.length + ' ' + (list.length === 1 ? 'registro' : 'registros');
+
+        if (list.length === 0) {
+          if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="empty-state">' + emptyMsg + '</td></tr>';
+          if (mobile) mobile.innerHTML = '<div class="empty-state">' + emptyMsg + '</div>';
+          return;
+        }
+
+        if (tbody) {
+          tbody.innerHTML = list.map(function (r) {
+            const isRes = r.kind === 'reserva';
+            const pillCls = isRes ? 'is-res' : 'is-in';
+            const typeLbl = isRes ? 'Reserva' : 'Entrada';
+            const typeBg = isRes ? 'var(--rgb-gold)' : 'var(--rgb-green)';
+            return '<tr>'
+              + '<td class="td-date">' + formatDateBR(r.date) + '</td>'
+              + '<td class="td-desc" title="' + escapeHtml(r.description) + '">' + escapeHtml(r.description || 'Sem descrição') + '</td>'
+              + '<td><span class="amount-pill ' + pillCls + '">' + formatBRL(r.amount) + '</span></td>'
+              + '<td><span class="cat-table-pill" style="background-color: ' + typeBg + ';">' + typeLbl + '</span></td>'
+              + '<td>' + renderActionButtons(r.id, false) + '</td>'
+              + '</tr>';
+          }).join('');
+        }
+
+        if (mobile) {
+          mobile.innerHTML = list.map(function (r) {
+            const isRes = r.kind === 'reserva';
+            const pillCls = isRes ? 'is-res' : 'is-in';
+            const dotCls = isRes ? 'is-res' : 'is-in';
+            const typeLbl = isRes ? 'Reserva' : 'Entrada';
+            const typeBg = isRes ? 'var(--rgb-gold)' : 'var(--rgb-green)';
+            return '<div class="mobile-entry">'
+              + '<div class="mobile-entry-top">'
+              + '<div class="mobile-date-wrap">'
+              + '<span class="mobile-dot ' + dotCls + '"></span>'
+              + '<span class="mobile-date">' + formatDateBR(r.date) + '</span>'
+              + '<span class="mobile-desc" title="' + escapeHtml(r.description) + '">' + escapeHtml(r.description || 'Sem descrição') + '</span>'
+              + '</div>'
+              + renderActionButtons(r.id, true)
+              + '</div>'
+              + '<div class="mobile-pills-row-2">'
+              + '<span class="mobile-uniform-pill is-mono ' + pillCls + '">' + formatBRL(r.amount) + '</span>'
+              + '<span class="mobile-uniform-pill" style="background-color: ' + typeBg + ';">' + typeLbl + '</span>'
+              + '</div>'
+              + '</div>';
+          }).join('');
+        }
+      }
+
+      /* RENDERIZAÇÃO DA ABA DE DÍVIDAS PARCELADAS */
+      function renderDebtsView() {
+        const sortedDebts = state.debts.slice().sort(function (a, b) {
+          const aSettled = a.installments.every(function (inst) { return inst.paid; });
+          const bSettled = b.installments.every(function (inst) { return inst.paid; });
+          if (aSettled !== bSettled) return aSettled ? 1 : -1;
+          const cmp = String(a.firstDueDate || '').localeCompare(String(b.firstDueDate || ''));
+          if (cmp !== 0) return cmp;
+          return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
+        });
+
+        let activeDebts = 0;
+        let settledDebts = 0;
+        let totalInstCount = 0;
+        let paidInstCount = 0;
+        let pendingThisMonth = 0;
+
+        sortedDebts.forEach(function (d) {
+          const total = d.installments.length;
+          let paid = 0;
+          d.installments.forEach(function (inst) {
+            totalInstCount += 1;
+            if (inst.paid) {
+              paid += 1;
+              paidInstCount += 1;
+            } else if (String(inst.dueDate || '').slice(0, 7) === state.currentMonth) {
+              pendingThisMonth += 1;
+            }
+          });
+          if (total > 0 && paid === total) settledDebts += 1;
+          else activeDebts += 1;
+        });
+
+        const pendingInstCount = totalInstCount - paidInstCount;
+        const pctPaid = totalInstCount > 0 ? clampPct((paidInstCount / totalInstCount) * 100) : 0;
+
+        const activeCard = document.getElementById('div-kpi-active-card');
+        const activeEl = document.getElementById('div-kpi-active');
+        const activeSubEl = document.getElementById('div-kpi-active-sub');
+        if (activeEl) {
+          activeEl.textContent = String(activeDebts);
+          activeEl.className = 'kpi-value' + (activeDebts > 0 ? ' is-crimson' : (settledDebts > 0 ? ' is-green' : ''));
+        }
+        if (activeCard) {
+          activeCard.className = 'ribbon-card kpi-card' + (activeDebts > 0 ? ' is-crimson' : (settledDebts > 0 ? ' is-green' : ''));
+        }
+        if (activeSubEl) {
+          activeSubEl.textContent = settledDebts + ' ' + (settledDebts === 1 ? 'quitada' : 'quitadas') + ' • ' + sortedDebts.length + ' ' + (sortedDebts.length === 1 ? 'registrada' : 'registradas');
+        }
+
+        const paidEl = document.getElementById('div-kpi-paid');
+        const paidSubEl = document.getElementById('div-kpi-paid-sub');
+        if (paidEl) paidEl.textContent = String(paidInstCount);
+        if (paidSubEl) paidSubEl.textContent = pctPaid + '% concluído (' + paidInstCount + '/' + totalInstCount + ')';
+
+        const pendingEl = document.getElementById('div-kpi-pending');
+        const pendingSubEl = document.getElementById('div-kpi-pending-sub');
+        if (pendingEl) pendingEl.textContent = String(pendingInstCount);
+        if (pendingSubEl) {
+          pendingSubEl.textContent = pendingThisMonth + ' vencendo em ' + formatMonthLabel(state.currentMonth);
+        }
+
+        const badge = document.getElementById('div-list-badge');
+        if (badge) badge.textContent = sortedDebts.length + ' ' + (sortedDebts.length === 1 ? 'dívida' : 'dívidas');
+
+        const container = document.getElementById('div-list-container');
+        if (!container) return;
+
+        if (sortedDebts.length === 0) {
+          container.innerHTML = '<div class="empty-state">Nenhuma dívida parcelada registrada. Clique em "+ Registrar" para cadastrar.</div>';
+          return;
+        }
+
+        container.innerHTML = sortedDebts.map(function (debt) {
+          const total = debt.installments.length;
+          const paid = debt.installments.filter(function (inst) { return inst.paid; }).length;
+          const isSettled = total > 0 && paid === total;
+
+          return '<article class="debt-card' + (isSettled ? ' is-settled' : '') + '" onclick="editDebt(\'' + debt.id + '\')" title="Clique para gerenciar as parcelas">'
+            + '<h3 class="debt-title">' + escapeHtml(debt.description) + '</h3>'
+            + '<div class="debt-top-right">'
+            + '<span class="debt-status-pill' + (isSettled ? ' is-settled' : '') + '">' + paid + '/' + total + ' pagas</span>'
+            + '<div class="action-group">'
+            + '<button type="button" onclick="event.stopPropagation(); editDebt(\'' + debt.id + '\')" title="Editar dívida parcelada" class="icon-btn">' + EDIT_ICON_SVG + '</button>'
+            + '<button type="button" onclick="event.stopPropagation(); askDeleteDebt(\'' + debt.id + '\')" title="Excluir dívida parcelada" class="icon-btn is-delete">' + DEL_ICON_SVG + '</button>'
+            + '</div>'
+            + '</div>'
+            + '</article>';
+        }).join('');
+      }
+
+      function renderAll() {
+        document.getElementById('hud-month-label').textContent = formatMonthLabel(state.currentMonth);
+        const records = getMonthRecords();
+        const m = computeMonthMetrics(records);
+
+        const caixaValCls = 'kpi-value' + (m.netBalance < 0 ? ' is-crimson' : (m.netBalance > 0 ? ' is-green' : ''));
+        const caixaCardCls = 'ribbon-card kpi-card' + (m.netBalance < 0 ? ' is-crimson' : (m.netBalance > 0 ? ' is-green' : ''));
+        ['inres', 'out'].forEach(function (prefix) {
+          const el = document.getElementById(prefix + '-kpi-caixa');
+          const card = document.getElementById(prefix + '-kpi-caixa-card');
+          if (el) { el.textContent = formatBRL(m.netBalance); el.className = caixaValCls; }
+          if (card) card.className = caixaCardCls;
+        });
+
+        document.getElementById('ov-synthesis-badge').textContent = records.length + ' ' + (records.length === 1 ? 'registro' : 'registros');
+        renderSoberSynthesis(m, records.length);
+        renderPanorama();
+
+        const recentBadge = document.getElementById('ov-recent-badge');
+        const recentBody = document.getElementById('ov-recent-body');
+        const recentMobile = document.getElementById('ov-recent-mobile');
+        recentBadge.textContent = records.length + ' ' + (records.length === 1 ? 'registro' : 'registros');
+
+        if (records.length === 0) {
+          recentBody.innerHTML = '<tr><td colspan="7" class="empty-state">Nenhum registro neste mês. Clique em "+ Registrar" para começar.</td></tr>';
+          recentMobile.innerHTML = '<div class="empty-state">Nenhum registro neste mês. Toque em "+ Registrar" abaixo.</div>';
+        } else {
+          recentBody.innerHTML = records.map(renderUnifiedRowDesktop).join('');
+          recentMobile.innerHTML = records.map(renderUnifiedCardMobile).join('');
+        }
+
+        const inResRecords = records.filter(function (r) { return r.kind === 'entrada' || r.kind === 'reserva'; });
+        document.getElementById('inres-kpi-in').textContent = formatBRL(m.totalIn);
+        document.getElementById('inres-kpi-in-sub').textContent = m.countIn + ' ' + (m.countIn === 1 ? 'registro' : 'registros');
+        document.getElementById('inres-kpi-res').textContent = formatBRL(m.totalRes);
+        document.getElementById('inres-kpi-res-sub').textContent = m.pctResIn + '% das entradas • ' + m.countRes + ' ' + (m.countRes === 1 ? 'registro' : 'registros');
+        renderInResList(inResRecords, 'inres-table-body', 'inres-table-mobile', 'inres-table-badge', 'Nenhuma entrada ou reserva registrada neste mês.');
+
+        const saidas = records.filter(function (r) { return r.kind === 'saida'; });
+        document.getElementById('out-kpi-total').textContent = formatBRL(m.totalOut);
+        document.getElementById('out-kpi-count').textContent = m.countOut + ' ' + (m.countOut === 1 ? 'registro' : 'registros');
+        document.getElementById('out-kpi-credit').textContent = formatBRL(m.outCredit);
+        document.getElementById('out-kpi-credit-pct').textContent = m.pctCreditOut + '% das saídas';
+        document.getElementById('out-kpi-unplanned').textContent = formatBRL(m.outUnplanned);
+        document.getElementById('out-kpi-unplanned-pct').textContent = m.pctUnplannedOut + '% das saídas';
+
+        const outBadge = document.getElementById('out-table-badge');
+        const outBody = document.getElementById('out-table-body');
+        const outMobile = document.getElementById('out-table-mobile');
+        outBadge.textContent = saidas.length + ' ' + (saidas.length === 1 ? 'registro' : 'registros');
+        if (saidas.length === 0) {
+          outBody.innerHTML = '<tr><td colspan="7" class="empty-state">Nenhuma saída registrada neste mês.</td></tr>';
+          outMobile.innerHTML = '<div class="empty-state">Nenhuma saída registrada neste mês.</div>';
+        } else {
+          outBody.innerHTML = saidas.map(renderUnifiedRowDesktop).join('');
+          outMobile.innerHTML = saidas.map(renderUnifiedCardMobile).join('');
+        }
+
+        renderDebtsView();
+      }
+
+      /* MODAL UNIFICADO DE REGISTRO */
+      function renderModalCategories() {
+        const container = document.getElementById('modal-out-categories');
+        if (!container) return;
+        container.innerHTML = EXPENSE_CATEGORIES.map(function (cat) {
+          const isSel = state.modalCategory === cat.id;
+          return '<button type="button" onclick="selectModalCategory(\'' + cat.id + '\')" class="pill-cat-btn' + (isSel ? ' is-selected' : '') + '" style="background-color: ' + cat.color + ';">' + escapeHtml(cat.name) + '</button>';
+        }).join('');
+      }
+
+      function renderModalFlags() {
+        document.getElementById('btn-out-plan-yes').classList.toggle('is-selected', state.modalPlanned === true);
+        document.getElementById('btn-out-plan-no').classList.toggle('is-selected', state.modalPlanned === false);
+        document.getElementById('btn-out-cred-yes').classList.toggle('is-selected', state.modalCredit === true);
+        document.getElementById('btn-out-cred-no').classList.toggle('is-selected', state.modalCredit === false);
+        document.getElementById('btn-inres-entrada').classList.toggle('is-selected', state.modalInResKind === 'entrada');
+        document.getElementById('btn-inres-reserva').classList.toggle('is-selected', state.modalInResKind === 'reserva');
+      }
+
+      function updateModalDebtSummaryText() {
+        const summaryEl = document.getElementById('modal-div-summary');
+        if (!summaryEl) return;
+        const list = state.modalInstallments || [];
+        if (list.length === 0) {
+          summaryEl.textContent = '';
+          return;
+        }
+        const total = list.length;
+        const paid = list.filter(function (inst) { return inst.paid; }).length;
+        const sumVal = sumInstallmentAmounts(list);
+        summaryEl.textContent = paid + ' de ' + total + ' ' + (paid === 1 ? 'paga' : 'pagas') + ' • Total: ' + formatBRL(sumVal);
+      }
+
+      function renderModalInstallmentsPreview() {
+        const listEl = document.getElementById('modal-div-installments-list');
+        if (!listEl) return;
+
+        const list = state.modalInstallments || [];
+        if (list.length === 0) {
+          updateModalDebtSummaryText();
+          listEl.innerHTML = '<div class="empty-state" style="padding:14px 8px;">Informe o número de parcelas e a data do 1º vencimento para gerar as parcelas.</div>';
+          return;
+        }
+
+        const total = list.length;
+        const padLen = Math.max(2, String(total).length);
+        updateModalDebtSummaryText();
+
+        listEl.innerHTML = list.map(function (inst, idx) {
+          const numStr = String(idx + 1).padStart(padLen, '0') + '/' + String(total).padStart(padLen, '0');
+          const amtVal = (Number(inst.amount) || 0).toFixed(2);
+          return '<div class="installment-item' + (inst.paid ? ' is-paid' : '') + '">'
+            + '<label class="installment-left">'
+            + '<input type="checkbox" class="installment-checkbox" ' + (inst.paid ? 'checked' : '') + ' onchange="toggleModalInstallmentPaid(' + idx + ')">'
+            + '<span class="installment-num">' + numStr + '</span>'
+            + '<span class="installment-date">' + formatDateBR(inst.dueDate) + '</span>'
+            + '</label>'
+            + '<div class="installment-right">'
+            + '<div class="installment-amount-wrap">'
+            + '<span class="installment-currency">R$</span>'
+            + '<input type="number" step="0.01" min="0" inputmode="decimal" value="' + amtVal + '" aria-label="Valor da parcela ' + (idx + 1) + '" oninput="onModalInstallmentAmountInput(' + idx + ', this.value)" onblur="onModalInstallmentAmountBlur(' + idx + ', this)" class="installment-amount-input">'
+            + '</div>'
+            + '<span class="installment-tag ' + (inst.paid ? 'is-paid' : 'is-pending') + '">' + (inst.paid ? 'Paga' : 'Pendente') + '</span>'
+            + '</div>'
+            + '</div>';
+        }).join('');
+      }
+
+      function readModalDebtAmountValue() {
+        const raw = (document.getElementById('input-div-amount').value || '').trim().replace(',', '.');
+        const parsed = parseFloat(raw);
+        return (!isNaN(parsed) && parsed > 0) ? Math.round(parsed * 100) / 100 : 0;
+      }
+
+      function onModalDebtAmountInput() {
+        const totalAmount = readModalDebtAmountValue();
+        const count = state.modalInstallments.length;
+        if (count > 0) {
+          const evenAmounts = distributeAmountEvenly(totalAmount, count);
+          for (let i = 0; i < count; i++) {
+            state.modalInstallments[i].amount = evenAmounts[i];
+          }
+          renderModalInstallmentsPreview();
+        }
+        updateModalTabIndicators();
+      }
+
+      function onModalDebtCountInput() {
+        const countRaw = (document.getElementById('input-div-count').value || '').trim();
+        const firstDate = (document.getElementById('input-div-first-date').value || '').trim();
+        const count = parseInt(countRaw, 10);
+        const totalAmount = readModalDebtAmountValue();
+        if (!isNaN(count) && count >= 1 && /^\d{4}-\d{2}-\d{2}$/.test(firstDate)) {
+          state.modalInstallments = buildInstallmentSchedule(firstDate, Math.min(MAX_INSTALLMENTS, count), state.modalInstallments, totalAmount, false);
+        } else {
+          state.modalInstallments = [];
+        }
+        renderModalInstallmentsPreview();
+        updateModalTabIndicators();
+      }
+
+      function onModalDebtDateInput() {
+        const countRaw = (document.getElementById('input-div-count').value || '').trim();
+        const firstDate = (document.getElementById('input-div-first-date').value || '').trim();
+        const count = parseInt(countRaw, 10);
+        const totalAmount = readModalDebtAmountValue();
+        if (!isNaN(count) && count >= 1 && /^\d{4}-\d{2}-\d{2}$/.test(firstDate)) {
+          const safeCount = Math.min(MAX_INSTALLMENTS, count);
+          const preserveCustomAmounts = state.modalInstallments.length === safeCount;
+          state.modalInstallments = buildInstallmentSchedule(firstDate, safeCount, state.modalInstallments, totalAmount, preserveCustomAmounts);
+        } else {
+          state.modalInstallments = [];
+        }
+        renderModalInstallmentsPreview();
+        updateModalTabIndicators();
+      }
+
+      function onModalInstallmentAmountInput(index, rawValue) {
+        if (!state.modalInstallments[index]) return;
+        const parsed = parseFloat(String(rawValue || '').replace(',', '.'));
+        const cleanVal = (!isNaN(parsed) && parsed >= 0) ? Math.round(parsed * 100) / 100 : 0;
+        state.modalInstallments[index].amount = cleanVal;
+        const newTotal = sumInstallmentAmounts(state.modalInstallments);
+        const totalInput = document.getElementById('input-div-amount');
+        if (totalInput) {
+          totalInput.value = newTotal > 0 ? newTotal.toFixed(2) : '';
+        }
+        updateModalDebtSummaryText();
+        updateModalTabIndicators();
+      }
+
+      function onModalInstallmentAmountBlur(index, inputEl) {
+        if (!state.modalInstallments[index] || !inputEl) return;
+        inputEl.value = (Number(state.modalInstallments[index].amount) || 0).toFixed(2);
+      }
+
+      function toggleModalInstallmentPaid(index) {
+        if (!state.modalInstallments[index]) return;
+        state.modalInstallments[index].paid = !state.modalInstallments[index].paid;
+        renderModalInstallmentsPreview();
+        updateModalTabIndicators();
+      }
+
+      function selectModalCategory(catId) {
+        state.modalCategory = state.modalCategory === catId ? null : catId;
+        renderModalCategories();
+        updateModalTabIndicators();
+      }
+
+      function setModalFlag(field, val) {
+        if (field === 'planned') state.modalPlanned = state.modalPlanned === val ? null : val;
+        else state.modalCredit = state.modalCredit === val ? null : val;
+        renderModalFlags();
+        updateModalTabIndicators();
+      }
+
+      function setModalInResKind(kind) {
+        state.modalInResKind = state.modalInResKind === kind ? null : kind;
+        renderModalFlags();
+        updateModalTabIndicators();
+      }
+
+      function switchModalTab(tab) {
+        if (tab === 'divida' || tab === 'dividas') state.modalTab = 'divida';
+        else if (tab === 'inres' || tab === 'entrada' || tab === 'reserva') state.modalTab = 'inres';
+        else state.modalTab = 'saida';
+
+        ['saida', 'inres', 'divida'].forEach(function (t) {
+          const btn = document.getElementById('modal-tab-' + t);
+          const panel = document.getElementById('modal-panel-' + t);
+          const active = state.modalTab === t;
+          if (btn) btn.classList.toggle('is-active', active);
+          if (panel) panel.classList.toggle('is-hidden', !active);
+        });
+      }
+
+      function isTabFilled(tab) {
+        if (tab === 'divida') {
+          return (document.getElementById('input-div-desc').value || '').trim() !== ''
+            || (document.getElementById('input-div-amount').value || '').trim() !== ''
+            || (document.getElementById('input-div-count').value || '').trim() !== '';
+        }
+        if (tab === 'inres') {
+          return (document.getElementById('input-inres-amount').value || '').trim() !== ''
+            || (document.getElementById('input-inres-desc').value || '').trim() !== '';
+        }
+        return (document.getElementById('input-out-amount').value || '').trim() !== ''
+          || (document.getElementById('input-out-desc').value || '').trim() !== ''
+          || state.modalCategory !== null
+          || state.modalPlanned !== null
+          || state.modalCredit !== null;
+      }
+
+      function updateModalTabIndicators() {
+        ['saida', 'inres', 'divida'].forEach(function (t) {
+          const btn = document.getElementById('modal-tab-' + t);
+          if (btn) btn.classList.toggle('has-data', isTabFilled(t));
+        });
+      }
+
+      function resetModalFields() {
+        const defDate = getDefaultDateForCurrentMonth();
+        document.getElementById('input-out-date').value = defDate;
+        document.getElementById('input-out-amount').value = '';
+        document.getElementById('input-out-desc').value = '';
+        state.modalCategory = null;
+        state.modalPlanned = null;
+        state.modalCredit = null;
+
+        document.getElementById('input-inres-date').value = defDate;
+        document.getElementById('input-inres-amount').value = '';
+        document.getElementById('input-inres-desc').value = '';
+        state.modalInResKind = null;
+
+        document.getElementById('input-div-desc').value = '';
+        document.getElementById('input-div-amount').value = '';
+        document.getElementById('input-div-count').value = '';
+        document.getElementById('input-div-first-date').value = defDate;
+        state.modalInstallments = [];
+
+        renderModalCategories();
+        renderModalFlags();
+        renderModalInstallmentsPreview();
+        updateModalTabIndicators();
+      }
+
+      function openRecordModal(initialKind) {
+        state.editingId = null;
+        state.editingDebtId = null;
+        document.getElementById('modal-record-title').textContent = 'Novo Registro';
+        resetModalFields();
+        if (initialKind === 'divida' || initialKind === 'dividas') {
+          switchModalTab('divida');
+        } else if (initialKind === 'inres') {
+          switchModalTab('inres');
+        } else if (initialKind === 'entrada' || initialKind === 'reserva') {
+          state.modalInResKind = initialKind;
+          renderModalFlags();
+          switchModalTab('inres');
+        } else {
+          switchModalTab('saida');
+        }
+        document.getElementById('modal-record').classList.add('is-open');
+        document.documentElement.classList.add('is-modal-locked');
+        document.body.classList.add('is-modal-locked');
+      }
+
+      function openActiveTabModal() {
+        const map = { overview: 'saida', inres: 'inres', saidas: 'saida', dividas: 'divida' };
+        openRecordModal(map[state.activeTab] || 'saida');
+      }
+
+      function editRecord(id) {
+        const rec = state.records.find(function (r) { return r.id === id; });
+        if (!rec) return;
+        state.editingId = rec.id;
+        state.editingDebtId = null;
+        document.getElementById('modal-record-title').textContent = 'Editar Registro';
+        resetModalFields();
+
+        if (rec.kind === 'entrada' || rec.kind === 'reserva') {
+          document.getElementById('input-inres-date').value = rec.date;
+          document.getElementById('input-inres-amount').value = rec.amount;
+          document.getElementById('input-inres-desc').value = rec.description || '';
+          state.modalInResKind = rec.kind;
+          renderModalFlags();
+          switchModalTab('inres');
+        } else {
+          document.getElementById('input-out-date').value = rec.date;
+          document.getElementById('input-out-amount').value = rec.amount;
+          document.getElementById('input-out-desc').value = rec.description || '';
+          state.modalCategory = rec.category || null;
+          state.modalPlanned = Boolean(rec.planned);
+          state.modalCredit = Boolean(rec.credit);
+          renderModalCategories();
+          renderModalFlags();
+          switchModalTab('saida');
+        }
+
+        updateModalTabIndicators();
+        document.getElementById('modal-record').classList.add('is-open');
+        document.documentElement.classList.add('is-modal-locked');
+        document.body.classList.add('is-modal-locked');
+      }
+
+      function editDebt(id) {
+        const debt = state.debts.find(function (d) { return d.id === id; });
+        if (!debt) return;
+        state.editingId = null;
+        state.editingDebtId = debt.id;
+        document.getElementById('modal-record-title').textContent = 'Editar Dívida Parcelada';
+        resetModalFields();
+
+        const sumInst = sumInstallmentAmounts(debt.installments);
+        const totalAmt = sumInst > 0 ? sumInst : (Number(debt.totalAmount) || 0);
+
+        document.getElementById('input-div-desc').value = debt.description || '';
+        document.getElementById('input-div-amount').value = totalAmt > 0 ? totalAmt.toFixed(2) : '';
+        document.getElementById('input-div-count').value = debt.totalInstallments;
+        document.getElementById('input-div-first-date').value = debt.firstDueDate;
+
+        const fallbackEven = sumInst > 0 ? null : distributeAmountEvenly(totalAmt, debt.installments.length);
+        state.modalInstallments = debt.installments.map(function (inst, idx) {
+          const amt = sumInst > 0 ? (Number(inst.amount) || 0) : (fallbackEven ? (fallbackEven[idx] || 0) : 0);
+          return {
+            number: idx + 1,
+            dueDate: inst.dueDate,
+            amount: Math.round(amt * 100) / 100,
+            paid: Boolean(inst.paid)
+          };
+        });
+
+        renderModalInstallmentsPreview();
+        switchModalTab('divida');
+        updateModalTabIndicators();
+        document.getElementById('modal-record').classList.add('is-open');
+        document.documentElement.classList.add('is-modal-locked');
+        document.body.classList.add('is-modal-locked');
+      }
+
+      function closeRecordModal() {
+        document.getElementById('modal-record').classList.remove('is-open');
+        if (!isAnyModalOpen()) {
+          document.documentElement.classList.remove('is-modal-locked');
+          document.body.classList.remove('is-modal-locked');
+          flushDeferredRemoteMerge();
+        }
+      }
+
+      function flushDeferredRemoteMerge() {
+        if (pendingRemoteMergeData && !isAnyModalOpen()) {
+          const deferred = pendingRemoteMergeData;
+          pendingRemoteMergeData = null;
+          applyRemoteDrivePayload(deferred.data, deferred.flushAfterMerge);
+        }
+      }
+
+      function validateTabData(tab) {
+        if (tab === 'divida') {
+          const desc = (document.getElementById('input-div-desc').value || '').trim();
+          const totalInputVal = readModalDebtAmountValue();
+          const countRaw = (document.getElementById('input-div-count').value || '').trim();
+          const count = parseInt(countRaw, 10);
+          const firstDate = (document.getElementById('input-div-first-date').value || '').trim();
+          if (!desc) { showToast('Dívidas Parceladas: informe a descrição.', 'rose'); return null; }
+          if (totalInputVal <= 0) { showToast('Dívidas Parceladas: informe um valor maior que zero.', 'rose'); return null; }
+          if (isNaN(count) || count < 1 || count > MAX_INSTALLMENTS) {
+            showToast('Dívidas Parceladas: informe um número de parcelas entre 1 e ' + MAX_INSTALLMENTS + '.', 'rose');
+            return null;
+          }
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(firstDate)) {
+            showToast('Dívidas Parceladas: informe a data de vencimento da 1ª parcela.', 'rose');
+            return null;
+          }
+          const preserveCustom = state.modalInstallments.length === count && sumInstallmentAmounts(state.modalInstallments) > 0;
+          const installments = buildInstallmentSchedule(firstDate, count, state.modalInstallments, totalInputVal, preserveCustom);
+          const finalTotal = sumInstallmentAmounts(installments);
+          return {
+            isDebt: true,
+            description: desc,
+            totalAmount: finalTotal > 0 ? finalTotal : totalInputVal,
+            totalInstallments: installments.length,
+            firstDueDate: firstDate,
+            installments: installments
+          };
+        }
+
+        if (tab === 'inres') {
+          const date = (document.getElementById('input-inres-date').value || '').trim();
+          const amount = parseFloat(String(document.getElementById('input-inres-amount').value || '').replace(',', '.'));
+          const desc = (document.getElementById('input-inres-desc').value || '').trim();
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('Entradas & Reservas: informe uma data válida.', 'rose'); return null; }
+          if (isNaN(amount) || amount <= 0) { showToast('Entradas & Reservas: informe um valor maior que zero.', 'rose'); return null; }
+          if (!desc) { showToast('Entradas & Reservas: informe a descrição.', 'rose'); return null; }
+          if (!state.modalInResKind) { showToast('Entradas & Reservas: selecione Entrada ou Reserva.', 'amber'); return null; }
+          return {
+            isDebt: false,
+            kind: state.modalInResKind,
+            date: date,
+            amount: Math.round(amount * 100) / 100,
+            description: desc,
+            category: null,
+            planned: null,
+            credit: null
+          };
+        }
+        const date = (document.getElementById('input-out-date').value || '').trim();
+        const amount = parseFloat(String(document.getElementById('input-out-amount').value || '').replace(',', '.'));
+        const desc = (document.getElementById('input-out-desc').value || '').trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('Saídas: informe uma data válida.', 'rose'); return null; }
+        if (isNaN(amount) || amount <= 0) { showToast('Saídas: informe um valor maior que zero.', 'rose'); return null; }
+        if (!desc) { showToast('Saídas: informe a descrição.', 'rose'); return null; }
+        if (!state.modalCategory) { showToast('Saídas: selecione uma categoria.', 'amber'); return null; }
+        if (state.modalPlanned === null) { showToast('Saídas: informe se foi Planejado (Sim/Não).', 'amber'); return null; }
+        if (state.modalCredit === null) { showToast('Saídas: informe se foi no Crédito (Sim/Não).', 'amber'); return null; }
+        return {
+          isDebt: false,
+          kind: 'saida',
+          date: date,
+          amount: Math.round(amount * 100) / 100,
+          description: desc,
+          category: state.modalCategory,
+          planned: state.modalPlanned,
+          credit: state.modalCredit
+        };
+      }
+
+      /* MODAL OPÇÕES (DRIVE & BACKUP JSON) */
+      function loadCloudConfigIntoModal() {
+        const urlEl = document.getElementById('input-cloud-api-url');
+        const tokenEl = document.getElementById('input-cloud-api-token');
+        const hintEl = document.getElementById('cloud-sync-mode-hint');
+        const cfg = getCloudConfig();
+        if (urlEl) urlEl.value = cfg.url;
+        if (tokenEl) tokenEl.value = cfg.token;
+        if (hintEl) {
+          if (isGoogleAppsScript()) {
+            hintEl.textContent = 'Rodando diretamente no Google Apps Script (conexão nativa com o Drive ativa).';
+          } else if (cfg.url) {
+            hintEl.textContent = 'Modo PWA ativo: funciona offline e sincroniza com seu Google Drive sempre que houver internet.';
+          } else {
+            hintEl.textContent = 'Cole a URL do Web App do Google Apps Script (/exec) para ativar a sincronização automática com o Drive.';
+          }
+        }
+      }
+
+      function openOptionsModal() {
+        cancelPendingBackupImport();
+        loadCloudConfigIntoModal();
+        document.getElementById('modal-options').classList.add('is-open');
+        document.documentElement.classList.add('is-modal-locked');
+        document.body.classList.add('is-modal-locked');
+      }
+
+      function closeOptionsModal() {
+        cancelPendingBackupImport();
+        document.getElementById('modal-options').classList.remove('is-open');
+        if (!isAnyModalOpen()) {
+          document.documentElement.classList.remove('is-modal-locked');
+          document.body.classList.remove('is-modal-locked');
+          flushDeferredRemoteMerge();
+        }
+      }
+
+      function saveCloudSyncSettings() {
+        const urlEl = document.getElementById('input-cloud-api-url');
+        const tokenEl = document.getElementById('input-cloud-api-token');
+        const rawUrl = urlEl ? urlEl.value.trim() : '';
+        const rawToken = tokenEl ? tokenEl.value.trim() : '';
+
+        if (rawUrl && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/i.test(rawUrl)) {
+          showToast('A URL deve ser um link válido do Google Apps Script terminando em /exec.', 'rose');
+          if (urlEl) urlEl.focus();
+          return;
+        }
+
+        saveCloudConfig(rawUrl, rawToken);
+        loadCloudConfigIntoModal();
+        if (!rawUrl) {
+          setSyncStatus('local', 'ONLINE (LOCAL)');
+          showToast('Conexão remota removida. Operando apenas localmente.', 'amber');
+        } else {
+          showToast('Conexão com o Google Drive salva! Sincronizando...', 'emerald');
+          closeOptionsModal();
+          syncFromDrive(getOfflineQueue().length > 0);
+        }
+      }
+
+      function testAndSyncCloudNow() {
+        if (!isGoogleAppsScript()) {
+          const urlEl = document.getElementById('input-cloud-api-url');
+          const tokenEl = document.getElementById('input-cloud-api-token');
+          const rawUrl = urlEl ? urlEl.value.trim() : '';
+          const rawToken = tokenEl ? tokenEl.value.trim() : '';
+          if (rawUrl && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/i.test(rawUrl)) {
+            saveCloudConfig(rawUrl, rawToken);
+            loadCloudConfigIntoModal();
+          }
+        }
+        if (!hasCloudRemote()) {
+          showToast('Informe e salve a URL do Web App (/exec) antes de sincronizar.', 'amber');
+          return;
+        }
+        if (!isOnline()) {
+          showToast('Sem internet no momento. A sincronização ocorrerá ao reconectar.', 'amber');
+          return;
+        }
+        closeOptionsModal();
+        syncFromDrive(getOfflineQueue().length > 0);
+      }
+
+      function exportBackupJson() {
+        try {
+          const payload = buildStoragePayload();
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'nexus-fp-backup-' + getTodayISO() + '.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast('Backup JSON exportado com sucesso!', 'emerald');
+        } catch (err) {
+          console.error('Erro ao exportar backup:', err);
+          showToast('Não foi possível exportar o arquivo JSON.', 'rose');
+        }
+      }
+
+      function triggerImportBackupJson() {
+        const fileInput = document.getElementById('input-import-backup-file');
+        if (!fileInput) return;
+        fileInput.value = '';
+        fileInput.click();
+      }
+
+      function handleImportBackupFile(event) {
+        const file = event && event.target && event.target.files ? event.target.files[0] : null;
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            if (!parsed || typeof parsed !== 'object' || (!Array.isArray(parsed.records) && !Array.isArray(parsed.debts))) {
+              showToast('Arquivo JSON inválido: estrutura do NEXUS FP não reconhecida.', 'rose');
+              return;
+            }
+            const cleanRecs = sanitizeRecordsArray(parsed.records);
+            const cleanDebts = sanitizeDebtsArray(parsed.debts);
+            const cleanTombs = pruneOldTombstones(parsed.deletedTombstones);
+            state.pendingImportPayload = { records: cleanRecs, debts: cleanDebts, deletedTombstones: cleanTombs };
+            const box = document.getElementById('backup-import-confirm-box');
+            const txt = document.getElementById('backup-import-confirm-text');
+            if (txt) {
+              txt.textContent = 'Backup "' + file.name + '" validado (' + cleanRecs.length + ' registros e ' + cleanDebts.length + ' dívidas parceladas). Deseja mesclar ou substituir tudo?';
+            }
+            if (box) box.classList.add('is-visible');
+          } catch (err) {
+            showToast('Erro ao ler o arquivo JSON selecionado.', 'rose');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function cancelPendingBackupImport() {
+        state.pendingImportPayload = null;
+        const box = document.getElementById('backup-import-confirm-box');
+        if (box) box.classList.remove('is-visible');
+      }
+
+      function applyPendingBackupImport(mode) {
+        const data = state.pendingImportPayload;
+        if (!data) return;
+        cancelPendingBackupImport();
+        if (mode === 'replace') {
+          state.records = data.records;
+          state.debts = data.debts;
+          state.deletedTombstones = data.deletedTombstones;
+        } else {
+          const tombs = mergeTombstones(state.deletedTombstones, data.deletedTombstones);
+          state.deletedTombstones = tombs;
+          state.records = mergeItemsById(state.records, data.records, tombs, true, sanitizeRecordsArray);
+          state.debts = mergeItemsById(state.debts, data.debts, tombs, true, sanitizeDebtsArray);
+        }
+        saveState();
+        renderAll();
+        showToast(mode === 'replace' ? 'Backup restaurado (substituição completa)!' : 'Backup mesclado com sucesso!', 'emerald');
+      }
+
+      function submitRecordForm(event) {
+        event.preventDefault();
+
+        // Edição de uma dívida parcelada existente
+        if (state.editingDebtId) {
+          const debt = state.debts.find(function (d) { return d.id === state.editingDebtId; });
+          if (!debt) { closeRecordModal(); return; }
+          switchModalTab('divida');
+          const validatedDebt = validateTabData('divida');
+          if (!validatedDebt) return;
+          debt.description = validatedDebt.description;
+          debt.totalAmount = validatedDebt.totalAmount;
+          debt.totalInstallments = validatedDebt.totalInstallments;
+          debt.firstDueDate = validatedDebt.firstDueDate;
+          debt.installments = validatedDebt.installments;
+          debt.updatedAt = Date.now();
+          delete state.deletedTombstones[debt.id];
+          saveState();
+          closeRecordModal();
+          renderAll();
+          showToast('Dívida parcelada atualizada com sucesso!', 'emerald');
+          return;
+        }
+
+        // Edição de um registro comum existente
+        if (state.editingId) {
+          const rec = state.records.find(function (r) { return r.id === state.editingId; });
+          if (!rec) { closeRecordModal(); return; }
+          if (state.modalTab === 'divida') {
+            switchModalTab(rec.kind === 'saida' ? 'saida' : 'inres');
+          }
+          const validated = validateTabData(state.modalTab);
+          if (!validated) return;
+          delete validated.isDebt;
+          Object.assign(rec, validated, { updatedAt: Date.now() });
+          delete state.deletedTombstones[rec.id];
+          state.currentMonth = rec.date.slice(0, 7);
+          saveState();
+          closeRecordModal();
+          renderAll();
+          showToast('Registro atualizado com sucesso!', 'emerald');
+          return;
+        }
+
+        // Novo registro: permite salvar a aba ativa (ou múltiplas abas preenchidas)
+        const filledTabs = ['saida', 'inres', 'divida'].filter(isTabFilled);
+        if (filledTabs.length === 0) {
+          showToast('Preencha os campos antes de salvar.', 'amber');
+          return;
+        }
+
+        const nowTs = Date.now();
+        const newRecords = [];
+        const newDebts = [];
+
+        for (let i = 0; i < filledTabs.length; i++) {
+          const tab = filledTabs[i];
+          const data = validateTabData(tab);
+          if (!data) {
+            switchModalTab(tab);
+            return;
+          }
+          if (data.isDebt) {
+            newDebts.push({
+              id: 'deb_' + nowTs + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+              description: data.description,
+              totalAmount: data.totalAmount,
+              totalInstallments: data.totalInstallments,
+              firstDueDate: data.firstDueDate,
+              installments: data.installments,
+              updatedAt: nowTs
+            });
+          } else {
+            delete data.isDebt;
+            newRecords.push(Object.assign({
+              id: 'rec_' + nowTs + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+              updatedAt: nowTs
+            }, data));
+          }
+        }
+
+        newRecords.forEach(function (item) { state.records.push(item); });
+        newDebts.forEach(function (item) { state.debts.push(item); });
+
+        if (newRecords.length > 0) {
+          state.currentMonth = newRecords[newRecords.length - 1].date.slice(0, 7);
+        }
+
+        saveState();
+        closeRecordModal();
+        renderAll();
+
+        const totalSaved = newRecords.length + newDebts.length;
+        if (totalSaved === 1 && newDebts.length === 1) {
+          showToast('Dívida parcelada registrada com sucesso!', 'emerald');
+        } else {
+          showToast(totalSaved === 1 ? 'Registro salvo com sucesso!' : (totalSaved + ' registros salvos com sucesso!'), 'emerald');
+        }
+      }
+
+      /* AÇÕES RÁPIDAS E EXCLUSÃO */
+      function toggleRecordFlag(id, field) {
+        const rec = state.records.find(function (r) { return r.id === id; });
+        if (!rec || rec.kind !== 'saida') return;
+        rec[field] = !rec[field];
+        rec.updatedAt = Date.now();
+        saveState();
+        renderAll();
+      }
+
+      function toggleDebtInstallmentPaid(debtId, instIndex) {
+        const debt = state.debts.find(function (d) { return d.id === debtId; });
+        if (!debt || !debt.installments[instIndex]) return;
+        debt.installments[instIndex].paid = !debt.installments[instIndex].paid;
+        debt.updatedAt = Date.now();
+        saveState();
+        renderDebtsView();
+      }
+
+      function askDeleteRecord(id) {
+        const rec = state.records.find(function (r) { return r.id === id; });
+        if (!rec) return;
+        state.pendingDeleteId = id;
+        state.pendingDeleteKind = 'record';
+        const txt = document.getElementById('modal-delete-text');
+        if (txt) {
+          txt.textContent = 'Tem certeza que deseja excluir "' + (rec.description || 'este registro') + '" (' + formatBRL(rec.amount) + ')?';
+        }
+        document.getElementById('modal-delete').classList.add('is-open');
+        document.documentElement.classList.add('is-modal-locked');
+        document.body.classList.add('is-modal-locked');
+      }
+
+      function askDeleteDebt(id) {
+        const debt = state.debts.find(function (d) { return d.id === id; });
+        if (!debt) return;
+        state.pendingDeleteId = id;
+        state.pendingDeleteKind = 'debt';
+        const txt = document.getElementById('modal-delete-text');
+        if (txt) {
+          const amtPart = Number(debt.totalAmount) > 0 ? (formatBRL(debt.totalAmount) + ' • ') : '';
+          txt.textContent = 'Tem certeza que deseja excluir a dívida parcelada "' + debt.description + '" (' + amtPart + debt.totalInstallments + ' parcelas)?';
+        }
+        document.getElementById('modal-delete').classList.add('is-open');
+        document.documentElement.classList.add('is-modal-locked');
+        document.body.classList.add('is-modal-locked');
+      }
+
+      function closeDeleteModal() {
+        state.pendingDeleteId = null;
+        document.getElementById('modal-delete').classList.remove('is-open');
+        if (!isAnyModalOpen()) {
+          document.documentElement.classList.remove('is-modal-locked');
+          document.body.classList.remove('is-modal-locked');
+          flushDeferredRemoteMerge();
+        }
+      }
+
+      function confirmDeleteRecord() {
+        if (!state.pendingDeleteId) return;
+        const delId = state.pendingDeleteId;
+        if (state.pendingDeleteKind === 'debt') {
+          state.debts = state.debts.filter(function (d) { return d.id !== delId; });
+          state.deletedTombstones[delId] = Date.now();
+          saveState();
+          closeDeleteModal();
+          renderAll();
+          showToast('Dívida parcelada excluída.', 'amber');
+          return;
+        }
+        state.records = state.records.filter(function (r) { return r.id !== delId; });
+        state.deletedTombstones[delId] = Date.now();
+        saveState();
+        closeDeleteModal();
+        renderAll();
+        showToast('Registro excluído.', 'amber');
+      }
+
+      function onModalBackdropClick(event, id) {
+        if (!event || event.target.id !== id) return;
+        if (id === 'modal-delete') closeDeleteModal();
+        else if (id === 'modal-options') closeOptionsModal();
+        else if (id === 'modal-record') closeRecordModal();
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        if (document.getElementById('modal-delete').classList.contains('is-open')) closeDeleteModal();
+        else if (document.getElementById('modal-options').classList.contains('is-open')) closeOptionsModal();
+        else if (document.getElementById('modal-record').classList.contains('is-open')) closeRecordModal();
+      });
+
+      window.addEventListener('beforeunload', function (e) {
+        if (isSavingToDrive || pendingSaveToDrive) { e.preventDefault(); e.returnValue = ''; }
+      });
+
+      window.addEventListener('online', function () { processOfflineQueue(true); });
+
+      window.addEventListener('offline', function () {
+        const qCount = getOfflineQueue().length;
+        setSyncStatus('syncing', qCount > 0 ? ('OFFLINE • FILA (' + qCount + ')') : 'OFFLINE');
+      });
+
+      /* EXPORTAÇÃO GLOBAL */
+      Object.assign(window, {
+        switchTab: switchTab,
+        changeMonth: changeMonth,
+        setPanoramaFilter: setPanoramaFilter,
+        openRecordModal: openRecordModal,
+        openActiveTabModal: openActiveTabModal,
+        closeRecordModal: closeRecordModal,
+        switchModalTab: switchModalTab,
+        selectModalCategory: selectModalCategory,
+        setModalFlag: setModalFlag,
+        setModalInResKind: setModalInResKind,
+        onModalDebtAmountInput: onModalDebtAmountInput,
+        onModalDebtCountInput: onModalDebtCountInput,
+        onModalDebtDateInput: onModalDebtDateInput,
+        onModalInstallmentAmountInput: onModalInstallmentAmountInput,
+        onModalInstallmentAmountBlur: onModalInstallmentAmountBlur,
+        toggleModalInstallmentPaid: toggleModalInstallmentPaid,
+        updateModalTabIndicators: updateModalTabIndicators,
+        submitRecordForm: submitRecordForm,
+        editRecord: editRecord,
+        editDebt: editDebt,
+        toggleRecordFlag: toggleRecordFlag,
+        toggleDebtInstallmentPaid: toggleDebtInstallmentPaid,
+        askDeleteRecord: askDeleteRecord,
+        askDeleteDebt: askDeleteDebt,
+        closeDeleteModal: closeDeleteModal,
+        confirmDeleteRecord: confirmDeleteRecord,
+        onModalBackdropClick: onModalBackdropClick,
+        openOptionsModal: openOptionsModal,
+        closeOptionsModal: closeOptionsModal,
+        saveCloudSyncSettings: saveCloudSyncSettings,
+        testAndSyncCloudNow: testAndSyncCloudNow,
+        exportBackupJson: exportBackupJson,
+        triggerImportBackupJson: triggerImportBackupJson,
+        handleImportBackupFile: handleImportBackupFile,
+        cancelPendingBackupImport: cancelPendingBackupImport,
+        applyPendingBackupImport: applyPendingBackupImport
+      });
+
+      /* INICIALIZAÇÃO */
+      registerPwaServiceWorker();
+      loadState();
+      renderAll();
+
+      setInterval(function () {
+        if (isOnline() && !isSavingToDrive && !isLoadingFromDrive && getOfflineQueue().length > 0) {
+          processOfflineQueue(true);
+        }
+      }, 8000);
+
+      if (!isOnline()) {
+        const qCount = getOfflineQueue().length;
+        setSyncStatus('syncing', qCount > 0 ? ('OFFLINE • FILA (' + qCount + ')') : 'OFFLINE');
+      } else if (getOfflineQueue().length > 0) {
+        processOfflineQueue(true);
+      } else {
+        syncFromDrive(false);
+      }
+    })();
+  </script>
+</body>
+</html>
